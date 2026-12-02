@@ -1,0 +1,11 @@
+{
+  "artifacts/model_final/data_manifest.json": "e7fdc07043363896ec6350f0c301701e17b4eed50d5d8b99a013549e1d9a20e3",
+  "artifacts/model_final/baseline_config.json": "35ef3b9c4bc15f3ee1108b3c5c1e3b99098058759dd18845bf2cd96b747d075e",
+  "artifacts/model_final/candidate_config.json": "6c60bab1bd87d92c8ea9090954467c1614b54b7693fc4f8a460daf5b4f14838b",
+  "artifacts/model_final/recommended_config.json": "73086f18b8b98f1e9cc77168c8a1b094eb353aca3e01ac24f27a30f3b8b0b6e0",
+  "artifacts/model_final/private/weights/camera_mask.pt": "6e0db59f035046feb092f5ccab1dade079dcc780956a87bd7e527d3a56c6b847",
+  "artifacts/model_final/private/weights/hand_pose.pt": "361ab5cf3330135b1ed8b42eac73bf2fedc86aaec132e32b1ca89c912619af1f",
+  "artifacts/stage04/evaluation_lock.json": "a34380690dddc526d9bba6f34be9983396e849679a56e34302f503e435ac5503",
+  "artifacts/stage04/private/reject/epoch_024.pt": "0591457078ef01ae10748558e50a334b631f0fa781056e04426a8c26ae2f3263",
+  "data/stage05_models/hand_landmarker.task": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+}

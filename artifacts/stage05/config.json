@@ -1,0 +1,33 @@
+{
+  "weight": "artifacts/stage04/private/reject/epoch_024.pt",
+  "weight_sha256": "0591457078ef01ae10748558e50a334b631f0fa781056e04426a8c26ae2f3263",
+  "confidence": 0.75,
+  "mask_threshold": 0.4,
+  "camera": 0,
+  "mirror": true,
+  "stable_frames": 4,
+  "stable_seconds": 0.12,
+  "max_gap_seconds": 0.35,
+  "click_transition_seconds": 0.8,
+  "scroll_interval_seconds": 0.22,
+  "smooth_alpha": 0.35,
+  "edge_margin": 0.08,
+  "max_tip_jump": 0.2,
+  "tip_axis_min_up": 0.35,
+  "tip_min_aspect": 1.45,
+  "hand_guard": {
+    "asset": "data/stage05_models/hand_landmarker.task",
+    "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+    "roi_scale": 2.8
+  },
+  "camera_domain": {
+    "weight": "artifacts/stage05/private/adaptation/camera_mask.pt",
+    "sha256": "6e0db59f035046feb092f5ccab1dade079dcc780956a87bd7e527d3a56c6b847",
+    "roi_scale": 1.55,
+    "mask_threshold": 0.5,
+    "fist_ratio": 0.82
+  },
+  "tracked_click": true,
+  "move_onset_distance": 0.026,
+  "peace_stable_seconds": 0.22
+}

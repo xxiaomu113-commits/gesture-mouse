@@ -1,0 +1,50 @@
+{
+  "S_A_hgr2B_id03_1": {
+    "proposal": "public/hgr/hgr2b/repaired/S_A_hgr2B_id03_1.png",
+    "original_proposal": "public/hgr/hgr2b/proposals/S_A_hgr2B_id03_1.png",
+    "original_wrist_points": [
+      200,
+      269,
+      156,
+      291
+    ],
+    "assistant_wrist_points": [
+      243,
+      317,
+      302,
+      309
+    ]
+  },
+  "S_A_hgr2B_id18_1": {
+    "proposal": "public/hgr/hgr2b/repaired/S_A_hgr2B_id18_1.png",
+    "original_proposal": "public/hgr/hgr2b/proposals/S_A_hgr2B_id18_1.png",
+    "original_wrist_points": [
+      225,
+      299,
+      175,
+      310
+    ],
+    "assistant_wrist_points": [
+      297,
+      352,
+      350,
+      337
+    ]
+  },
+  "V_A_hgr2B_id18_1": {
+    "proposal": "public/hgr/hgr2b/repaired/V_A_hgr2B_id18_1.png",
+    "original_proposal": "public/hgr/hgr2b/proposals/V_A_hgr2B_id18_1.png",
+    "original_wrist_points": [
+      212,
+      260,
+      163,
+      273
+    ],
+    "assistant_wrist_points": [
+      287,
+      337,
+      336,
+      315
+    ]
+  }
+}

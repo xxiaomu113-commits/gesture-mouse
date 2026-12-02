@@ -1,0 +1,17 @@
+split,variant,class,samples,predictions,tp,fp,fn,precision,recall,f1
+val,baseline,one,3,3,3,0,0,1.0,1.0,1.0
+val,baseline,fist,6,5,5,0,1,1.0,0.8333333333333334,0.9090909090909091
+val,baseline,peace,2,1,1,0,1,1.0,0.5,0.6666666666666666
+val,baseline,palm,2,1,1,0,1,1.0,0.5,0.6666666666666666
+test,baseline,one,3,1,1,0,2,1.0,0.3333333333333333,0.5
+test,baseline,fist,3,5,3,2,0,0.6,1.0,0.7499999999999999
+test,baseline,peace,2,0,0,0,2,0.0,0.0,0.0
+test,baseline,palm,3,1,1,0,2,1.0,0.3333333333333333,0.5
+val,reject,one,3,3,3,0,0,1.0,1.0,1.0
+val,reject,fist,6,6,6,0,0,1.0,1.0,1.0
+val,reject,peace,2,2,2,0,0,1.0,1.0,1.0
+val,reject,palm,2,2,2,0,0,1.0,1.0,1.0
+test,reject,one,3,2,1,1,2,0.5,0.3333333333333333,0.4
+test,reject,fist,3,4,3,1,0,0.75,1.0,0.8571428571428571
+test,reject,peace,2,0,0,0,2,0.0,0.0,0.0
+test,reject,palm,3,2,1,1,2,0.5,0.3333333333333333,0.4

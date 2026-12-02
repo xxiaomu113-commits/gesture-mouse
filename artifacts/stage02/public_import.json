@@ -1,0 +1,42 @@
+{
+  "source": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+  "archives": {
+    "hgr2b_images.zip": {
+      "sha256": "8ab42591ceb5d343d5f495001ed6636e414b1e95e4488104ab095eb97dc891c2",
+      "bytes": 70204516
+    },
+    "hgr2b_skin.zip": {
+      "sha256": "dd0a7cbe076dceac2fdf775a72c44f715cdb02352e12a398ba180b1ebfd40f8c",
+      "bytes": 670830
+    },
+    "hgr2b_feature_pts.zip": {
+      "sha256": "e04b16e0eaa305119dd134c1c1f8ece8d500379e0c10e5402f78d25893a741c7",
+      "bytes": 283497
+    }
+  },
+  "class_mapping": {
+    "1_A": "one",
+    "A_P": "fist",
+    "S_A": "fist",
+    "V_A": "peace",
+    "5_A": "palm",
+    "U_A": "hard",
+    "5_S": "hard"
+  },
+  "counts": {
+    "one": 18,
+    "palm": 18,
+    "hard": 36,
+    "fist": 35,
+    "peace": 17
+  },
+  "participant_count": 18,
+  "skipped": [
+    {
+      "id": "S_A_hgr2B_id09_1",
+      "reason": "No pixels after wrist cut"
+    }
+  ],
+  "lossless_rle_checks": 124,
+  "status": "pending_human_review"
+}

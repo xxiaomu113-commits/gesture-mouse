@@ -1,0 +1,15 @@
+{
+  "mode": "participant",
+  "seed": null,
+  "scope": "HGR2B participant-disjoint, fixed by source participant ID",
+  "groups": {
+    "HGR2B_id01": "train", "HGR2B_id02": "train", "HGR2B_id03": "train",
+    "HGR2B_id04": "train", "HGR2B_id05": "train", "HGR2B_id06": "train",
+    "HGR2B_id07": "train", "HGR2B_id08": "train", "HGR2B_id09": "train",
+    "HGR2B_id10": "train", "HGR2B_id11": "train", "HGR2B_id12": "train",
+    "HGR2B_id13": "val", "HGR2B_id14": "val", "HGR2B_id15": "val",
+    "HGR2B_id16": "test", "HGR2B_id17": "test", "HGR2B_id18": "test",
+    "hagrid_public_train": "train",
+    "room_lecture": "train", "room_modular": "val", "room_office": "test"
+  }
+}

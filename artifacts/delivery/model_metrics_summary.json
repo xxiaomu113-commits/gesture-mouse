@@ -1,0 +1,1328 @@
+{
+  "baseline": {
+    "camera_regression": {
+      "per_class": {
+        "one": {
+          "n": 9,
+          "correct": 6,
+          "located": 9,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.784526010034328,
+          "raw_geometry_boundary_f1": 0.604700219957744,
+          "geometry_iou": 0.7907905243545382,
+          "geometry_boundary_f1": 0.6263808071693063
+        },
+        "fist": {
+          "n": 5,
+          "correct": 3,
+          "located": 5,
+          "precision": 1.0,
+          "recall": 0.6,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.8035245594300713,
+          "raw_geometry_boundary_f1": 0.5206184790954669,
+          "geometry_iou": 0.8035245594300713,
+          "geometry_boundary_f1": 0.5206184790954669
+        },
+        "peace": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.8664071190211345,
+          "raw_geometry_boundary_f1": 0.5673665641852729,
+          "geometry_iou": 0.8664071190211345,
+          "geometry_boundary_f1": 0.5673665641852729
+        },
+        "palm": {
+          "n": 4,
+          "correct": 4,
+          "located": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.8460948289090072,
+          "raw_geometry_boundary_f1": 0.6401213902921556,
+          "geometry_iou": 0.8460948289090072,
+          "geometry_boundary_f1": 0.6401213902921556
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 3,
+          "one": 6,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 2,
+          "one": 0,
+          "fist": 3,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 3,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 4
+        },
+        "empty": {
+          "reject": 4,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 3,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 4,
+          "false": 0
+        },
+        "hard": {
+          "n": 3,
+          "false": 0
+        }
+      }
+    },
+    "independent": {
+      "per_class": {
+        "one": {
+          "n": 0,
+          "correct": 0,
+          "located": 0,
+          "precision": null,
+          "recall": null,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        },
+        "fist": {
+          "n": 1,
+          "correct": 0,
+          "located": 1,
+          "precision": null,
+          "recall": 0.0,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        },
+        "peace": {
+          "n": 1,
+          "correct": 0,
+          "located": 1,
+          "precision": null,
+          "recall": 0.0,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        },
+        "palm": {
+          "n": 0,
+          "correct": 0,
+          "located": 0,
+          "precision": null,
+          "recall": null,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "empty": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 0,
+          "false": 0
+        },
+        "hard": {
+          "n": 0,
+          "false": 0
+        }
+      }
+    },
+    "test": {
+      "per_class": {
+        "one": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9285737672094413,
+          "raw_geometry_boundary_f1": 0.9001286222066759,
+          "geometry_iou": 0.9285737672094413,
+          "geometry_boundary_f1": 0.9001286222066759
+        },
+        "fist": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9179055459956297,
+          "raw_geometry_boundary_f1": 0.7696391848081313,
+          "geometry_iou": 0.9179055459956297,
+          "geometry_boundary_f1": 0.7696391848081313
+        },
+        "peace": {
+          "n": 2,
+          "correct": 2,
+          "located": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 2,
+          "joint_iou50": 2,
+          "raw_geometry_iou": 0.9304228176572824,
+          "raw_geometry_boundary_f1": 0.9116540819000094,
+          "geometry_iou": 0.9304228176572824,
+          "geometry_boundary_f1": 0.9116540819000094
+        },
+        "palm": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 0.6,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9443794727639724,
+          "raw_geometry_boundary_f1": 0.9565188631121865,
+          "geometry_iou": 0.9443794727639724,
+          "geometry_boundary_f1": 0.9565188631121865
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 0,
+          "one": 3,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 0,
+          "one": 0,
+          "fist": 3,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 2,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 3
+        },
+        "empty": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 4,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 2
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 1,
+          "false": 0
+        },
+        "hard": {
+          "n": 6,
+          "false": 2
+        }
+      }
+    },
+    "val": {
+      "per_class": {
+        "one": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9179731032843407,
+          "raw_geometry_boundary_f1": 0.8899150511239023,
+          "geometry_iou": 0.9179731032843407,
+          "geometry_boundary_f1": 0.8899150511239023
+        },
+        "fist": {
+          "n": 6,
+          "correct": 6,
+          "located": 6,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 6,
+          "joint_iou50": 6,
+          "raw_geometry_iou": 0.8634366589426031,
+          "raw_geometry_boundary_f1": 0.766070209086,
+          "geometry_iou": 0.8618151810053357,
+          "geometry_boundary_f1": 0.7601960520521431
+        },
+        "peace": {
+          "n": 2,
+          "correct": 2,
+          "located": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 2,
+          "joint_iou50": 2,
+          "raw_geometry_iou": 0.8926756812439026,
+          "raw_geometry_boundary_f1": 0.9267461403203765,
+          "geometry_iou": 0.8926756812439026,
+          "geometry_boundary_f1": 0.9267461403203765
+        },
+        "palm": {
+          "n": 2,
+          "correct": 2,
+          "located": 2,
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "mask_n": 2,
+          "joint_iou50": 2,
+          "raw_geometry_iou": 0.8885273243169854,
+          "raw_geometry_boundary_f1": 0.8928910961244909,
+          "geometry_iou": 0.8885273243169854,
+          "geometry_boundary_f1": 0.8928910961244909
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 0,
+          "one": 3,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 0,
+          "one": 0,
+          "fist": 6,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 2,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 2
+        },
+        "empty": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 4,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 1
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 1,
+          "false": 0
+        },
+        "hard": {
+          "n": 5,
+          "false": 1
+        }
+      }
+    }
+  },
+  "candidate": {
+    "camera_regression": {
+      "per_class": {
+        "one": {
+          "n": 9,
+          "correct": 6,
+          "located": 9,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.784526010034328,
+          "raw_geometry_boundary_f1": 0.604700219957744,
+          "geometry_iou": 0.7907905243545382,
+          "geometry_boundary_f1": 0.6263808071693063
+        },
+        "fist": {
+          "n": 5,
+          "correct": 4,
+          "located": 5,
+          "precision": 1.0,
+          "recall": 0.8,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.8035245594300713,
+          "raw_geometry_boundary_f1": 0.5206184790954669,
+          "geometry_iou": 0.8035245594300713,
+          "geometry_boundary_f1": 0.5206184790954669
+        },
+        "peace": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.8664071190211345,
+          "raw_geometry_boundary_f1": 0.5673665641852729,
+          "geometry_iou": 0.8664071190211345,
+          "geometry_boundary_f1": 0.5673665641852729
+        },
+        "palm": {
+          "n": 4,
+          "correct": 3,
+          "located": 4,
+          "precision": 1.0,
+          "recall": 0.75,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.8460948289090072,
+          "raw_geometry_boundary_f1": 0.6401213902921556,
+          "geometry_iou": 0.8460948289090072,
+          "geometry_boundary_f1": 0.6401213902921556
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 3,
+          "one": 6,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 1,
+          "one": 0,
+          "fist": 4,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 3,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 3
+        },
+        "empty": {
+          "reject": 4,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 3,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 4,
+          "false": 0
+        },
+        "hard": {
+          "n": 3,
+          "false": 0
+        }
+      }
+    },
+    "independent": {
+      "per_class": {
+        "one": {
+          "n": 0,
+          "correct": 0,
+          "located": 0,
+          "precision": null,
+          "recall": null,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        },
+        "fist": {
+          "n": 1,
+          "correct": 0,
+          "located": 1,
+          "precision": null,
+          "recall": 0.0,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        },
+        "peace": {
+          "n": 1,
+          "correct": 0,
+          "located": 1,
+          "precision": null,
+          "recall": 0.0,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        },
+        "palm": {
+          "n": 0,
+          "correct": 0,
+          "located": 0,
+          "precision": null,
+          "recall": null,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "empty": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 0,
+          "false": 0
+        },
+        "hard": {
+          "n": 0,
+          "false": 0
+        }
+      }
+    },
+    "test": {
+      "per_class": {
+        "one": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9285737672094413,
+          "raw_geometry_boundary_f1": 0.9001286222066759,
+          "geometry_iou": 0.9285737672094413,
+          "geometry_boundary_f1": 0.9001286222066759
+        },
+        "fist": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9179055459956297,
+          "raw_geometry_boundary_f1": 0.7696391848081313,
+          "geometry_iou": 0.9179055459956297,
+          "geometry_boundary_f1": 0.7696391848081313
+        },
+        "peace": {
+          "n": 2,
+          "correct": 1,
+          "located": 2,
+          "precision": 1.0,
+          "recall": 0.5,
+          "mask_n": 2,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.9304228176572824,
+          "raw_geometry_boundary_f1": 0.9116540819000094,
+          "geometry_iou": 0.469164335239022,
+          "geometry_boundary_f1": 0.4543574086544524
+        },
+        "palm": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 0.75,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9443794727639724,
+          "raw_geometry_boundary_f1": 0.9565188631121865,
+          "geometry_iou": 0.9443794727639724,
+          "geometry_boundary_f1": 0.9565188631121865
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 0,
+          "one": 3,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 0,
+          "one": 0,
+          "fist": 3,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 1,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 3
+        },
+        "empty": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 5,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 1
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 1,
+          "false": 0
+        },
+        "hard": {
+          "n": 6,
+          "false": 1
+        }
+      }
+    },
+    "val": {
+      "per_class": {
+        "one": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9179731032843407,
+          "raw_geometry_boundary_f1": 0.8899150511239023,
+          "geometry_iou": 0.9179731032843407,
+          "geometry_boundary_f1": 0.8899150511239023
+        },
+        "fist": {
+          "n": 6,
+          "correct": 6,
+          "located": 6,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 6,
+          "joint_iou50": 6,
+          "raw_geometry_iou": 0.8634366589426031,
+          "raw_geometry_boundary_f1": 0.766070209086,
+          "geometry_iou": 0.8618151810053357,
+          "geometry_boundary_f1": 0.7601960520521431
+        },
+        "peace": {
+          "n": 2,
+          "correct": 2,
+          "located": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 2,
+          "joint_iou50": 2,
+          "raw_geometry_iou": 0.8926756812439026,
+          "raw_geometry_boundary_f1": 0.9267461403203765,
+          "geometry_iou": 0.8926756812439026,
+          "geometry_boundary_f1": 0.9267461403203765
+        },
+        "palm": {
+          "n": 2,
+          "correct": 2,
+          "located": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 2,
+          "joint_iou50": 2,
+          "raw_geometry_iou": 0.8885273243169854,
+          "raw_geometry_boundary_f1": 0.8928910961244909,
+          "geometry_iou": 0.8885273243169854,
+          "geometry_boundary_f1": 0.8928910961244909
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 0,
+          "one": 3,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 0,
+          "one": 0,
+          "fist": 6,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 2,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 2
+        },
+        "empty": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 5,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 1,
+          "false": 0
+        },
+        "hard": {
+          "n": 5,
+          "false": 0
+        }
+      }
+    }
+  },
+  "recommended": {
+    "camera_regression": {
+      "per_class": {
+        "one": {
+          "n": 9,
+          "correct": 6,
+          "located": 9,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.784526010034328,
+          "raw_geometry_boundary_f1": 0.604700219957744,
+          "geometry_iou": 0.7907905243545382,
+          "geometry_boundary_f1": 0.6263808071693063
+        },
+        "fist": {
+          "n": 5,
+          "correct": 3,
+          "located": 5,
+          "precision": 1.0,
+          "recall": 0.6,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.8035245594300713,
+          "raw_geometry_boundary_f1": 0.5206184790954669,
+          "geometry_iou": 0.8035245594300713,
+          "geometry_boundary_f1": 0.5206184790954669
+        },
+        "peace": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.8664071190211345,
+          "raw_geometry_boundary_f1": 0.5673665641852729,
+          "geometry_iou": 0.8664071190211345,
+          "geometry_boundary_f1": 0.5673665641852729
+        },
+        "palm": {
+          "n": 4,
+          "correct": 4,
+          "located": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 1,
+          "joint_iou50": 1,
+          "raw_geometry_iou": 0.8460948289090072,
+          "raw_geometry_boundary_f1": 0.6401213902921556,
+          "geometry_iou": 0.8460948289090072,
+          "geometry_boundary_f1": 0.6401213902921556
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 3,
+          "one": 6,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 2,
+          "one": 0,
+          "fist": 3,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 3,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 4
+        },
+        "empty": {
+          "reject": 4,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 3,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 4,
+          "false": 0
+        },
+        "hard": {
+          "n": 3,
+          "false": 0
+        }
+      }
+    },
+    "independent": {
+      "per_class": {
+        "one": {
+          "n": 0,
+          "correct": 0,
+          "located": 0,
+          "precision": null,
+          "recall": null,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        },
+        "fist": {
+          "n": 1,
+          "correct": 0,
+          "located": 1,
+          "precision": null,
+          "recall": 0.0,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        },
+        "peace": {
+          "n": 1,
+          "correct": 0,
+          "located": 1,
+          "precision": null,
+          "recall": 0.0,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        },
+        "palm": {
+          "n": 0,
+          "correct": 0,
+          "located": 0,
+          "precision": null,
+          "recall": null,
+          "mask_n": 0,
+          "joint_iou50": 0,
+          "raw_geometry_iou": null,
+          "raw_geometry_boundary_f1": null,
+          "geometry_iou": null,
+          "geometry_boundary_f1": null
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "empty": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 0,
+          "false": 0
+        },
+        "hard": {
+          "n": 0,
+          "false": 0
+        }
+      }
+    },
+    "test": {
+      "per_class": {
+        "one": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9285737672094413,
+          "raw_geometry_boundary_f1": 0.9001286222066759,
+          "geometry_iou": 0.9285737672094413,
+          "geometry_boundary_f1": 0.9001286222066759
+        },
+        "fist": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9179055459956297,
+          "raw_geometry_boundary_f1": 0.7696391848081313,
+          "geometry_iou": 0.9179055459956297,
+          "geometry_boundary_f1": 0.7696391848081313
+        },
+        "peace": {
+          "n": 2,
+          "correct": 2,
+          "located": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 2,
+          "joint_iou50": 2,
+          "raw_geometry_iou": 0.9304228176572824,
+          "raw_geometry_boundary_f1": 0.9116540819000094,
+          "geometry_iou": 0.9304228176572824,
+          "geometry_boundary_f1": 0.9116540819000094
+        },
+        "palm": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 0.6,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9443794727639724,
+          "raw_geometry_boundary_f1": 0.9565188631121865,
+          "geometry_iou": 0.9443794727639724,
+          "geometry_boundary_f1": 0.9565188631121865
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 0,
+          "one": 3,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 0,
+          "one": 0,
+          "fist": 3,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 2,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 3
+        },
+        "empty": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 4,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 2
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 1,
+          "false": 0
+        },
+        "hard": {
+          "n": 6,
+          "false": 2
+        }
+      }
+    },
+    "val": {
+      "per_class": {
+        "one": {
+          "n": 3,
+          "correct": 3,
+          "located": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 3,
+          "joint_iou50": 3,
+          "raw_geometry_iou": 0.9179731032843407,
+          "raw_geometry_boundary_f1": 0.8899150511239023,
+          "geometry_iou": 0.9179731032843407,
+          "geometry_boundary_f1": 0.8899150511239023
+        },
+        "fist": {
+          "n": 6,
+          "correct": 6,
+          "located": 6,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 6,
+          "joint_iou50": 6,
+          "raw_geometry_iou": 0.8634366589426031,
+          "raw_geometry_boundary_f1": 0.766070209086,
+          "geometry_iou": 0.8618151810053357,
+          "geometry_boundary_f1": 0.7601960520521431
+        },
+        "peace": {
+          "n": 2,
+          "correct": 2,
+          "located": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mask_n": 2,
+          "joint_iou50": 2,
+          "raw_geometry_iou": 0.8926756812439026,
+          "raw_geometry_boundary_f1": 0.9267461403203765,
+          "geometry_iou": 0.8926756812439026,
+          "geometry_boundary_f1": 0.9267461403203765
+        },
+        "palm": {
+          "n": 2,
+          "correct": 2,
+          "located": 2,
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "mask_n": 2,
+          "joint_iou50": 2,
+          "raw_geometry_iou": 0.8885273243169854,
+          "raw_geometry_boundary_f1": 0.8928910961244909,
+          "geometry_iou": 0.8885273243169854,
+          "geometry_boundary_f1": 0.8928910961244909
+        }
+      },
+      "confusion": {
+        "one": {
+          "reject": 0,
+          "one": 3,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "fist": {
+          "reject": 0,
+          "one": 0,
+          "fist": 6,
+          "peace": 0,
+          "palm": 0
+        },
+        "peace": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 2,
+          "palm": 0
+        },
+        "palm": {
+          "reject": 0,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 2
+        },
+        "empty": {
+          "reject": 1,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 0
+        },
+        "hard": {
+          "reject": 4,
+          "one": 0,
+          "fist": 0,
+          "peace": 0,
+          "palm": 1
+        }
+      },
+      "negative": {
+        "empty": {
+          "n": 1,
+          "false": 0
+        },
+        "hard": {
+          "n": 5,
+          "false": 1
+        }
+      }
+    }
+  }
+}

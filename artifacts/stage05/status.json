@@ -1,0 +1,48 @@
+{
+  "implementation": "completed",
+  "offline_state_machine_checks_passed": 20,
+  "offline_model_replay_inputs": 14,
+  "preview_window_initialized_without_opening_camera": true,
+  "live_debug_session": "20261130T213857_2c62badb",
+  "live_independent_session": "20261201T121331_cf3134e0",
+  "real_mouse_approved": false,
+  "actual_system_actions_verified": [],
+  "live_fps": 29.060829152390145,
+  "live_latency_ms": {
+    "median_ms": 57.12489999996251,
+    "p95_ms": 90.67490000006728
+  },
+  "demo_path": null,
+  "demo_duration_seconds": null,
+  "demo_playback_and_coverage": "pending",
+  "live_debug_passed": false,
+  "guard_replay": "suppressed stored false predictions; positive recovery unverified",
+  "next": "independent verification pending",
+  "latest_diagnostic_session": "20261201T120449_6e9f2697",
+  "latest_diagnostic_passed": false,
+  "latest_diagnostic_fps": 24.577929339925902,
+  "domain_adaptation_epochs": 36,
+  "domain_candidate": {
+    "weight": "artifacts/stage05/private/adaptation/camera_mask.pt",
+    "sha256": "6e0db59f035046feb092f5ccab1dade079dcc780956a87bd7e527d3a56c6b847",
+    "roi_scale": 1.55,
+    "mask_threshold": 0.5,
+    "fist_ratio": 0.82
+  },
+  "all_four_offline_actions": true,
+  "deployment_config_sha256": "35ef3b9c4bc15f3ee1108b3c5c1e3b99098058759dd18845bf2cd96b747d075e",
+  "independent_passed": false,
+  "independent_latency": {
+    "frame_count": 3443,
+    "fps": 22.904765101675434,
+    "median_ms": 83.99239999999963,
+    "p95_ms": 111.94342999999661
+  },
+  "offline_regression": "passed_with_live_evidence_gaps",
+  "click_short_entry": "offline prepared; no new capture",
+  "far_distance": "not verified usable",
+  "click_short_session": "20261201T123523_70095e24",
+  "click_short_passed": false,
+  "click_functional_preview_passed": true,
+  "near_demo": "ready for explicit read-only start"
+}

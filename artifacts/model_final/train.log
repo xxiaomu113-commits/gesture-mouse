@@ -1,0 +1,88 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1796174316.732199   28816 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796174316.745600   34580 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796174316.806502   36760 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+1 1.6107
+2 1.5234
+3 1.3454
+4 1.035
+5 0.7834
+6 0.5763
+7 0.4711
+8 0.3956
+9 0.3348
+10 0.319
+11 0.2697
+12 0.2275
+13 0.2111
+14 0.1635
+15 0.1349
+16 0.1466
+17 0.1434
+18 0.1646
+19 0.2509
+20 0.1754
+21 0.0924
+22 0.0937
+23 0.0558
+24 0.057
+25 0.0808
+26 0.0591
+27 0.0842
+28 0.0438
+29 0.0293
+30 0.0626
+31 0.0653
+32 0.0719
+33 0.1526
+34 0.1135
+35 0.0644
+36 0.0321
+37 0.0495
+38 0.0405
+39 0.0262
+40 0.0162
+41 0.0147
+42 0.0121
+43 0.0088
+44 0.0073
+45 0.0075
+46 0.0034
+47 0.003
+48 0.006
+49 0.0217
+50 0.0222
+51 0.0072
+52 0.0038
+53 0.004
+54 0.0046
+55 0.0052
+56 0.0022
+57 0.0025
+58 0.0019
+59 0.0017
+60 0.0017
+61 0.0051
+62 0.012
+63 0.098
+64 0.3769
+65 0.0961
+66 0.0679
+67 0.0348
+68 0.0282
+69 0.0255
+70 0.0201
+71 0.0327
+72 0.0139
+73 0.0109
+74 0.0234
+75 0.0459
+76 0.0151
+77 0.0142
+78 0.1251
+79 0.0733
+80 0.0663
+W0000 00:00:1796174327.598591   20928 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796174327.611756    6376 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+locked {'epoch': 10, 'threshold': 0.55, 'correct_iou50': 13, 'false': 0, 'correct_labels': 13}

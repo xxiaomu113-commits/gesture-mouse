@@ -1,0 +1,8 @@
+All declared SHA-256 values match.
+one [640, 480] gesture
+fist [640, 480] gesture
+peace [640, 480] gesture
+palm [640, 480] gesture
+empty [640, 480] guard_no_hand
+joined_two [640, 480] guard_ambiguous_pose
+half_open [640, 480] guard_ambiguous_pose

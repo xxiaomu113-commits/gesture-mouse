@@ -1,0 +1,26 @@
+[
+  {
+    "id": "commons_fist",
+    "label": "fist",
+    "group": "commons_Ralpharama",
+    "image": "artifacts/model_final/private/independent_fallback/new_fist.png",
+    "image_sha256": "125b281734fb19715bde6bacac21f958d4f48821ac9aba2e76c094a0a6d9e680",
+    "mask": null,
+    "source_url": "https://commons.wikimedia.org/wiki/File:Clenched_human_fist.png",
+    "author": "Ralpharama",
+    "license": "CC BY-SA 3.0",
+    "source_scope": "visually verified independent public close-up still; no webcam sampling protocol"
+  },
+  {
+    "id": "commons_peace",
+    "label": "peace",
+    "group": "commons_Moyashi-otaku",
+    "image": "artifacts/model_final/private/independent_fallback/new_peace.jpg",
+    "image_sha256": "d9a6a76c592a7aaeb3a8a8c412ef08efef37c995518341ff461c7a3cbaf07274",
+    "mask": null,
+    "source_url": "https://commons.wikimedia.org/wiki/File:A_Peace_sign_photo.jpg",
+    "author": "Moyashi-otaku",
+    "license": "CC BY 4.0",
+    "source_scope": "visually verified independent public close-up still; no webcam sampling protocol"
+  }
+]

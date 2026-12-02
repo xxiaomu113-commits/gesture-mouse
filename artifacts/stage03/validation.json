@@ -1,0 +1,13 @@
+{
+  "training_ready": true,
+  "errors": [],
+  "candidates": 133,
+  "review_states": {
+    "assistant_verified_positive": 73,
+    "pending": 5,
+    "excluded": 17,
+    "assistant_verified_negative": 38
+  },
+  "decoded_annotations": 73,
+  "cross_split_pairs_compared": 3080
+}

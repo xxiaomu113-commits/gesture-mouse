@@ -1,0 +1,20 @@
+{
+  "variant": "reject",
+  "weight": "private/reject/epoch_024.pt",
+  "sha256": "0591457078ef01ae10748558e50a334b631f0fa781056e04426a8c26ae2f3263",
+  "thresholds": {
+    "epoch": 24,
+    "score": 0.75,
+    "mask": 0.4,
+    "correct_iou50": 13,
+    "correct_class": 13,
+    "positive_emits": 13,
+    "mean_iou": 0.8283659219741821,
+    "empty_fp": 0,
+    "hard_fp": 0,
+    "positive_n": 13,
+    "empty_n": 1,
+    "hard_n": 5
+  },
+  "test_metrics": "test_reject_metrics.json"
+}
