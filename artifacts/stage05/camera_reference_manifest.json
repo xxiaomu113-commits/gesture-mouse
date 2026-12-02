@@ -1,0 +1,42 @@
+[
+  {
+    "class": "one",
+    "session": "20261130T213857_2c62badb",
+    "file": "one_far_low_confidence_or_empty_mask_no_action_rgb",
+    "source_sha256": "63a91030b640c7d6941516fcc44bdf47697df33d6ae7289eea04cc15ef9ad15e",
+    "reference_sha256": "51f5f3fcff5960f16ed930e11e506940e1c3a7daeca3d0a7812eff18600c5496",
+    "origin": "assistant visual trace",
+    "split": "debug_train",
+    "native_mirrored_back": true
+  },
+  {
+    "class": "fist",
+    "session": "20261130T213857_2c62badb",
+    "file": "peace_far_low_confidence_or_empty_mask_no_action_rgb",
+    "source_sha256": "a75b62cfeaec0f67411cef8bb7313e989306785050d461b31d144622c2a9a99a",
+    "reference_sha256": "eb76be472cff34726e54ebda2f8740452d501e7e7d0e30e4ab8942a3881438c4",
+    "origin": "assistant visual trace",
+    "split": "debug_train",
+    "native_mirrored_back": true
+  },
+  {
+    "class": "palm",
+    "session": "20261130T213857_2c62badb",
+    "file": "release_peace_action_rgb",
+    "source_sha256": "d8774e865c1ccae368ebd407162238865512be772da547d53262c1b4f5d7e13e",
+    "reference_sha256": "3aac5cf00eb2613119d3f93410da1e6a55b0f23cc5af3d9a1e28b61285a65e2e",
+    "origin": "assistant visual trace",
+    "split": "debug_train",
+    "native_mirrored_back": true
+  },
+  {
+    "class": "peace",
+    "session": "20261201T120449_6e9f2697",
+    "file": "peace_near_mid_native",
+    "source_sha256": "1e6f400ecf6e066fe724e2172597913c9d59848f81f5f5019a0c8917990810f3",
+    "reference_sha256": "83c48a45123bb07a016fbb8fdac936e7c0e09ae51bacc7b7a3ad6de30073a815",
+    "origin": "assistant visual trace",
+    "split": "debug_train",
+    "native_mirrored_back": false
+  }
+]

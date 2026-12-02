@@ -1,0 +1,94 @@
+{
+  "train": {
+    "images": 50,
+    "instances": 49,
+    "empty": 1,
+    "rejection_only": 24,
+    "classes": {
+      "one": 11,
+      "fist": 19,
+      "peace": 9,
+      "palm": 10
+    },
+    "independent_sessions": [
+      "HGR2B_id01",
+      "HGR2B_id02",
+      "HGR2B_id03",
+      "HGR2B_id04",
+      "HGR2B_id05",
+      "HGR2B_id06",
+      "HGR2B_id07",
+      "HGR2B_id08",
+      "HGR2B_id09",
+      "HGR2B_id10",
+      "HGR2B_id11",
+      "HGR2B_id12",
+      "hagrid_public_train",
+      "room_lecture"
+    ],
+    "groups": [
+      "HGR2B_id01",
+      "HGR2B_id02",
+      "HGR2B_id03",
+      "HGR2B_id04",
+      "HGR2B_id05",
+      "HGR2B_id06",
+      "HGR2B_id07",
+      "HGR2B_id08",
+      "HGR2B_id09",
+      "HGR2B_id10",
+      "HGR2B_id11",
+      "HGR2B_id12",
+      "hagrid_public_train",
+      "room_lecture"
+    ]
+  },
+  "val": {
+    "images": 14,
+    "instances": 13,
+    "empty": 1,
+    "rejection_only": 5,
+    "classes": {
+      "one": 3,
+      "fist": 6,
+      "peace": 2,
+      "palm": 2
+    },
+    "independent_sessions": [
+      "HGR2B_id13",
+      "HGR2B_id14",
+      "HGR2B_id15",
+      "room_modular"
+    ],
+    "groups": [
+      "HGR2B_id13",
+      "HGR2B_id14",
+      "HGR2B_id15",
+      "room_modular"
+    ]
+  },
+  "test": {
+    "images": 12,
+    "instances": 11,
+    "empty": 1,
+    "rejection_only": 6,
+    "classes": {
+      "one": 3,
+      "fist": 3,
+      "peace": 2,
+      "palm": 3
+    },
+    "independent_sessions": [
+      "HGR2B_id16",
+      "HGR2B_id17",
+      "HGR2B_id18",
+      "room_office"
+    ],
+    "groups": [
+      "HGR2B_id16",
+      "HGR2B_id17",
+      "HGR2B_id18",
+      "room_office"
+    ]
+  }
+}

@@ -1,0 +1,845 @@
+{
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 1.0263719409704208
+    },
+    {
+      "epoch": 2,
+      "loss": 0.7892201766371727
+    },
+    {
+      "epoch": 3,
+      "loss": 0.6757558062672615
+    },
+    {
+      "epoch": 4,
+      "loss": 0.5875608120113611
+    },
+    {
+      "epoch": 5,
+      "loss": 0.5135275777429342
+    },
+    {
+      "epoch": 6,
+      "loss": 0.460848368704319
+    },
+    {
+      "epoch": 7,
+      "loss": 0.4105163663625717
+    },
+    {
+      "epoch": 8,
+      "loss": 0.36864448711276054
+    },
+    {
+      "epoch": 9,
+      "loss": 0.31470705196261406
+    },
+    {
+      "epoch": 10,
+      "loss": 0.3013659194111824
+    },
+    {
+      "epoch": 11,
+      "loss": 0.33355771750211716
+    },
+    {
+      "epoch": 12,
+      "loss": 0.29954798333346844
+    },
+    {
+      "epoch": 13,
+      "loss": 0.2924286983907223
+    },
+    {
+      "epoch": 14,
+      "loss": 0.2847206760197878
+    },
+    {
+      "epoch": 15,
+      "loss": 0.24089568201452494
+    },
+    {
+      "epoch": 16,
+      "loss": 0.23720419220626354
+    },
+    {
+      "epoch": 17,
+      "loss": 0.242066303268075
+    },
+    {
+      "epoch": 18,
+      "loss": 0.2228311188519001
+    },
+    {
+      "epoch": 19,
+      "loss": 0.21007829485461116
+    },
+    {
+      "epoch": 20,
+      "loss": 0.22834780253469944
+    },
+    {
+      "epoch": 21,
+      "loss": 0.21399238519370556
+    },
+    {
+      "epoch": 22,
+      "loss": 0.190843659453094
+    },
+    {
+      "epoch": 23,
+      "loss": 0.20369460666552186
+    },
+    {
+      "epoch": 24,
+      "loss": 0.1957136783748865
+    },
+    {
+      "epoch": 25,
+      "loss": 0.18437771406024694
+    },
+    {
+      "epoch": 26,
+      "loss": 0.1706216405145824
+    },
+    {
+      "epoch": 27,
+      "loss": 0.15973771270364523
+    },
+    {
+      "epoch": 28,
+      "loss": 0.16715428978204727
+    },
+    {
+      "epoch": 29,
+      "loss": 0.1650699032470584
+    },
+    {
+      "epoch": 30,
+      "loss": 0.1597645184956491
+    },
+    {
+      "epoch": 31,
+      "loss": 0.15315526444464922
+    },
+    {
+      "epoch": 32,
+      "loss": 0.14744258020073175
+    },
+    {
+      "epoch": 33,
+      "loss": 0.14248900022357702
+    },
+    {
+      "epoch": 34,
+      "loss": 0.14102040650323033
+    },
+    {
+      "epoch": 35,
+      "loss": 0.1692184521816671
+    },
+    {
+      "epoch": 36,
+      "loss": 0.16266825888305902
+    }
+  ],
+  "seconds": 8.1041212,
+  "weight": "artifacts/stage05/private/adaptation/camera_mask.pt",
+  "sha256": "6e0db59f035046feb092f5ccab1dade079dcc780956a87bd7e527d3a56c6b847",
+  "seed": 27,
+  "public_train": [
+    {
+      "id": "1_A_hgr2B_id01_1",
+      "split": "train",
+      "group": "HGR2B_id01",
+      "clip": "1_A_hgr2B_id01_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/1_A_hgr2B_id01_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "4ca238774402170d418f2c6f39b82ec23c209f9275e66bf1b45db4b0502808eb",
+      "mask": "masks/1_A_hgr2B_id01_1.png",
+      "mask_sha256": "b96d4aa78a11ec1c18237275b1dd45df2dfb39a3efedc61f3283dab7a6934479",
+      "dhash": "f814cf68bcf590eacc7a0e3e372fc33f233ec392c31383134125208a0036008a"
+    },
+    {
+      "id": "1_A_hgr2B_id02_1",
+      "split": "train",
+      "group": "HGR2B_id02",
+      "clip": "1_A_hgr2B_id02_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/1_A_hgr2B_id02_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "d92285d9f55a28ef0673cb614c48a578284a67ec0751dfc1ce79ce4575315a22",
+      "mask": "masks/1_A_hgr2B_id02_1.png",
+      "mask_sha256": "eed063ed71f86575ccccada77cdce23bc574aa0e91a3ff24ada88698442a2271",
+      "dhash": "c77e8bbb29ff2aff26df20ff393b70ffe997e997e317ea3ff4d7fbaf6d6e1aaa"
+    },
+    {
+      "id": "1_A_hgr2B_id03_1",
+      "split": "train",
+      "group": "HGR2B_id03",
+      "clip": "1_A_hgr2B_id03_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/1_A_hgr2B_id03_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "f7959bb500be9abee18b0777b2c28898ddca6643c54e457a8a2d441eea6ed7d7",
+      "mask": "masks/1_A_hgr2B_id03_1.png",
+      "mask_sha256": "25dba08f0cebfe979ccf84bac4a6c01e680db3e211b8f660189a88fa4c574cd0",
+      "dhash": "3a6ecadfcb7f65af23ff32ff7bffb9ff3cff34bf19775aff497715b72ab624b4"
+    },
+    {
+      "id": "1_A_hgr2B_id04_1",
+      "split": "train",
+      "group": "HGR2B_id04",
+      "clip": "1_A_hgr2B_id04_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/1_A_hgr2B_id04_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "b798e338b2b8cea7251f8ceb1e40b8c99344cd95ac30852545c1e9a20e57678f",
+      "mask": "masks/1_A_hgr2B_id04_1.png",
+      "mask_sha256": "ebba0756d4c4fd02a8b1315011cd112dfdbb5279906b8be588b2ce6d937efcf3",
+      "dhash": "e9de1efdf97fe8afcc7fce5f267f933f032f031f173fb477acee536d19ad12aa"
+    },
+    {
+      "id": "1_A_hgr2B_id05_1",
+      "split": "train",
+      "group": "HGR2B_id05",
+      "clip": "1_A_hgr2B_id05_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/1_A_hgr2B_id05_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "14aa308d439f925167c28336f382fe75a66e527f7413bfe79c43d47de893a90a",
+      "mask": "masks/1_A_hgr2B_id05_1.png",
+      "mask_sha256": "030c0f84f3097f229f0d32a85a0e59d7df9749f57d91fcc31bbdca294e562d89",
+      "dhash": "24db3f7b30bf304f1b2f071f17977397299fa1cb91cb898b6936956e2a5a252a"
+    },
+    {
+      "id": "1_A_hgr2B_id07_1",
+      "split": "train",
+      "group": "HGR2B_id07",
+      "clip": "1_A_hgr2B_id07_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/1_A_hgr2B_id07_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "703e8a19823967e74ff4ccdbb53717ec239a7de8404b7dbe1af49ba75128e2c7",
+      "mask": "masks/1_A_hgr2B_id07_1.png",
+      "mask_sha256": "9adad171e04ac0d9b23995f547fd8c87580902454bfaf483a74b518ae088449a",
+      "dhash": "bf5fbcffb3cf03cf09cf04cf1ceff86ff067e0e7f0c7f9cffa9ffd6fffff56ed"
+    },
+    {
+      "id": "1_A_hgr2B_id08_1",
+      "split": "train",
+      "group": "HGR2B_id08",
+      "clip": "1_A_hgr2B_id08_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/1_A_hgr2B_id08_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "3240749f43672ed30736f02172282f5b6c67d64896bfbf8d797f63571ceda830",
+      "mask": "masks/1_A_hgr2B_id08_1.png",
+      "mask_sha256": "1a73de217c5186cecd3c04078fded940b5256d087e5468b743a4a6494be43732",
+      "dhash": "025e4c73b26fd257995f1cbf4caf865b06770727872b46575697292592935128"
+    },
+    {
+      "id": "1_A_hgr2B_id10_1",
+      "split": "train",
+      "group": "HGR2B_id10",
+      "clip": "1_A_hgr2B_id10_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/1_A_hgr2B_id10_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "1fdd488c0cbda9f264f36d690b6a8d1c3c4e561c803b0844a74bc19c934441ef",
+      "mask": "masks/1_A_hgr2B_id10_1.png",
+      "mask_sha256": "0f9a1ea90fdbe9e0342fe6a1a6c17f93a05cc34adde3de1f4b0892a2d0e43ac3",
+      "dhash": "f4ff0efff97fe4bfec5fce5f865fa73f432f0397031f823f66dbb9175adb52b5"
+    },
+    {
+      "id": "1_A_hgr2B_id11_1",
+      "split": "train",
+      "group": "HGR2B_id11",
+      "clip": "1_A_hgr2B_id11_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/1_A_hgr2B_id11_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "32c916a79b876312c2b53fbc5f641b2416f50b76da65007d52d42c698d6d8743",
+      "mask": "masks/1_A_hgr2B_id11_1.png",
+      "mask_sha256": "cc0abcd6b65ec3acf272522e8db7f7f9c31963090266d6dc764259f48c19990a",
+      "dhash": "e2df9dffbcbfb66fce4f873f373f432f833703170397d33fe15f36bf355f556d"
+    },
+    {
+      "id": "1_A_hgr2B_id12_1",
+      "split": "train",
+      "group": "HGR2B_id12",
+      "clip": "1_A_hgr2B_id12_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/1_A_hgr2B_id12_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "3eb80c3cdacda63692e302abd78a3591ed8caa1337af93acc84cc7e533cdce33",
+      "mask": "masks/1_A_hgr2B_id12_1.png",
+      "mask_sha256": "c3386d5785bb3d67c8ae9b1aac89a4172ce6bd4296f1fe8242001cdcda2dd112",
+      "dhash": "0f7ff8bff4fff25f872f072f639f8197018f81cb9397d37feb5f6cdf9b6f2aba"
+    },
+    {
+      "id": "5_A_hgr2B_id01_1",
+      "split": "train",
+      "group": "HGR2B_id01",
+      "clip": "5_A_hgr2B_id01_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/5_A_hgr2B_id01_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "35305f3f04aa08cd477707599be58f5e8f62bd53c0997cdd8a875f51c96dbc81",
+      "mask": "masks/5_A_hgr2B_id01_1.png",
+      "mask_sha256": "7f0a3e299c8623abef32772589697b19c123474078450b9938cb21464de970b1",
+      "dhash": "da44cfc430f28079cc7a0e2e733fc397018f83cf86c5c5c5c2cb0035004b0025"
+    },
+    {
+      "id": "5_A_hgr2B_id02_1",
+      "split": "train",
+      "group": "HGR2B_id02",
+      "clip": "5_A_hgr2B_id02_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/5_A_hgr2B_id02_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "f851d26266b3cf3c930c936f85826a3b3e3617b488903c45f1b372f277ea1334",
+      "mask": "masks/5_A_hgr2B_id02_1.png",
+      "mask_sha256": "55899084b53ef3be7da00a3f737aff9c21984b1e48a7da1bb604f189eb7c2282",
+      "dhash": "c75f89bfa9ff2adf26df28ff393b70bfe197a39fe78bfb2fef3dbcf775ae2aaa"
+    },
+    {
+      "id": "5_A_hgr2B_id05_1",
+      "split": "train",
+      "group": "HGR2B_id05",
+      "clip": "5_A_hgr2B_id05_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/5_A_hgr2B_id05_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "0b86e2d136afb49628476728c6bec94ca29baef06afc1c03caeed4711f8bfca7",
+      "mask": "masks/5_A_hgr2B_id05_1.png",
+      "mask_sha256": "242a00b9db5f98a0e37ad9086e14e48a4e6734cf939fd3f23ed423723bf86902",
+      "dhash": "285a2ffb30ffb86f9b2f871f17977397919f038b078fa586a1a31b9f306d2954"
+    },
+    {
+      "id": "5_A_hgr2B_id07_1",
+      "split": "train",
+      "group": "HGR2B_id07",
+      "clip": "5_A_hgr2B_id07_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/5_A_hgr2B_id07_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "b244891dca96f70046c26a358ab958072c71308292fb59578ae735392efbab1e",
+      "mask": "masks/5_A_hgr2B_id07_1.png",
+      "mask_sha256": "ede91924bdbfbce81fc20766bd253bfc4cd6f5ba410423ac1352b3f0830628df",
+      "dhash": "bf7fbcff33cf03cf09cf04cf1ce7f867e0e781c7e3c3f2c3fde7fb4ffdbe3bbd"
+    },
+    {
+      "id": "5_A_hgr2B_id08_1",
+      "split": "train",
+      "group": "HGR2B_id08",
+      "clip": "5_A_hgr2B_id08_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/5_A_hgr2B_id08_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "1154eb5c7d8a5d93da306d27f023ee54b0cc47ac7f34ac309e87450e5ae5a3fb",
+      "mask": "masks/5_A_hgr2B_id08_1.png",
+      "mask_sha256": "d333a1168bf207ea5d5d2b27d588ec7559ed39d6835bad550caf093563945cb6",
+      "dhash": "065b1a6b656f92579957397f5cbf8cb7065f0c2f1e1b17174f161965931250a4"
+    },
+    {
+      "id": "5_A_hgr2B_id09_1",
+      "split": "train",
+      "group": "HGR2B_id09",
+      "clip": "5_A_hgr2B_id09_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/5_A_hgr2B_id09_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "12e8f6a25ab7b608ad4138bfe4ba6d0e44225e9f3cfe5ba58f4029d6d549a0b2",
+      "mask": "masks/5_A_hgr2B_id09_1.png",
+      "mask_sha256": "a556aafc5c7237143c9672b8088b0bd4f79f3be1524d06d06e7a792fe3071f3d",
+      "dhash": "c6ab3a66f957ec977ca78caf0e6b065b0e5b1d2f152b2e3b5a5b85872a292892"
+    },
+    {
+      "id": "5_A_hgr2B_id10_1",
+      "split": "train",
+      "group": "HGR2B_id10",
+      "clip": "5_A_hgr2B_id10_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/5_A_hgr2B_id10_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "d65c31e2e8172a614a1658bde52dc6f612a35ab6ad19cd2e2d16f9402c653e88",
+      "mask": "masks/5_A_hgr2B_id10_1.png",
+      "mask_sha256": "b1c86c24658417e34405198ba340a9a226b8eeadd0bfce1dd2b93673a5915e69",
+      "dhash": "f95f8eff797ff0afecef8e5f867fa72f032f07178b17d397e71f596bacad155a"
+    },
+    {
+      "id": "5_A_hgr2B_id11_1",
+      "split": "train",
+      "group": "HGR2B_id11",
+      "clip": "5_A_hgr2B_id11_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/5_A_hgr2B_id11_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "e94481236bbf637cfeff5e2b69be64ba493774f0fac7136926d493f8c9c3f6ff",
+      "mask": "masks/5_A_hgr2B_id11_1.png",
+      "mask_sha256": "15446e2e31c626f32b805be7b19c2b1dfb1b058d4c16d77262069c946298d723",
+      "dhash": "677f9dffbcbfb45fce5f8e5f373f433f832f069f0f17cb9fd29fadb7addf32dd"
+    },
+    {
+      "id": "5_A_hgr2B_id12_1",
+      "split": "train",
+      "group": "HGR2B_id12",
+      "clip": "5_A_hgr2B_id12_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/5_A_hgr2B_id12_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "7d5f5d3a6ad81de0068cbd8c58db94228dd8c36cde448072ab03933c6a879d2e",
+      "mask": "masks/5_A_hgr2B_id12_1.png",
+      "mask_sha256": "676f3c385d49dbb9adcdfe9584e8300e2a3c7bd4896fd32d289d695844e18199",
+      "dhash": "4cfffb7ff4bff45f865f072f732f83970197074f858b8387b39f5cbf2f6f335d"
+    },
+    {
+      "id": "A_P_hgr2B_id01_1",
+      "split": "train",
+      "group": "HGR2B_id01",
+      "clip": "A_P_hgr2B_id01_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/A_P_hgr2B_id01_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "133a7e07cca9dbcd0f2db043b7e02d9ef374b20f7142e4c2a06aebb2abc42e4c",
+      "mask": "masks/A_P_hgr2B_id01_1.png",
+      "mask_sha256": "6ac1c5f17985d60cbd6b7140ee52e15ce9e6eab0084f3e947fb889e0307a04c9",
+      "dhash": "f848cfd13ce990f5cc7d0e37372ec33e019dc1958b09c311c06a021300160015"
+    },
+    {
+      "id": "A_P_hgr2B_id02_1",
+      "split": "train",
+      "group": "HGR2B_id02",
+      "clip": "A_P_hgr2B_id02_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/A_P_hgr2B_id02_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "a9928eb71a0e8d25dee16be06ab602bfbff73795a65e4e632834b6c9cd1691dd",
+      "mask": "masks/A_P_hgr2B_id02_1.png",
+      "mask_sha256": "58bd4f0477d06798ac1a31b0f1365eaa1c43fa7b66a144b4f4947ebf1b4748cf",
+      "dhash": "c77e89bf29ff2aff22df20ff393b707fe997eb97fb97fd2ffcdeedb73ab654b4"
+    },
+    {
+      "id": "A_P_hgr2B_id03_1",
+      "split": "train",
+      "group": "HGR2B_id03",
+      "clip": "A_P_hgr2B_id03_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/A_P_hgr2B_id03_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "585df4ed2e739b61d2feacfb912071d1d1edef4b5e96a0367599492953bb53a0",
+      "mask": "masks/A_P_hgr2B_id03_1.png",
+      "mask_sha256": "f22968c9f3fb096755e8d27b6d0cb8abe1e077fbe42f7017e5d256ccad43c2af",
+      "dhash": "355ac97bcdfb677733ff32ff79ff18ff18ff34bf38fb437798df2b5b155b0955"
+    },
+    {
+      "id": "A_P_hgr2B_id05_1",
+      "split": "train",
+      "group": "HGR2B_id05",
+      "clip": "A_P_hgr2B_id05_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/A_P_hgr2B_id05_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "fec4717adc9414fa73d576abfc9d9fa27b6f67110c6cbf172ec45ce858af7448",
+      "mask": "masks/A_P_hgr2B_id05_1.png",
+      "mask_sha256": "8c41e8a559e0eb21b52d5ed9fc66b081ee2378865af9f721326f8e0cea7c9451",
+      "dhash": "22ee3ff730f730571b2f873f0797f3972b970197831fab1fac7716972aaa2932"
+    },
+    {
+      "id": "A_P_hgr2B_id07_1",
+      "split": "train",
+      "group": "HGR2B_id07",
+      "clip": "A_P_hgr2B_id07_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/A_P_hgr2B_id07_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "b9247eaded102ba7164b0c959b9ed151b48263bad363c8e4ee11f54fe39fd25f",
+      "mask": "masks/A_P_hgr2B_id07_1.png",
+      "mask_sha256": "ed196b721d147ce98853ef5386c2dafb63c8723498c58cb920be12942fafc8cf",
+      "dhash": "bf7fbcff339f0b8f09cf0ccf1ce7f867e0e7a1e7f1e7fecfff3fffffffff56ed"
+    },
+    {
+      "id": "A_P_hgr2B_id08_1",
+      "split": "train",
+      "group": "HGR2B_id08",
+      "clip": "A_P_hgr2B_id08_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/A_P_hgr2B_id08_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "30da61031e9311bf4e2afc7ca0717534b7dd6c8ce73e7e1b2b39a0976a40c1f8",
+      "mask": "masks/A_P_hgr2B_id08_1.png",
+      "mask_sha256": "b5477494386ce5facc270fab6b63f78a57b1b9e1a251a6387cc25afc0f2a0634",
+      "dhash": "025e3c6db25fd157995f1cbf4e5f8657072f0627af2b925749972495924a0914"
+    },
+    {
+      "id": "A_P_hgr2B_id09_1",
+      "split": "train",
+      "group": "HGR2B_id09",
+      "clip": "A_P_hgr2B_id09_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/A_P_hgr2B_id09_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "5301ac296fe3d5c48e280d8f25d225ae3ce80809afa709c4822850b1f3b5ab6c",
+      "mask": "masks/A_P_hgr2B_id09_1.png",
+      "mask_sha256": "06a3d421669a9d2815d7285b3409f86532a0dc2112ca9a90cb1bfc11717bb7dd",
+      "dhash": "c6563b33f92becab6ccf8e572657037707270e2f873b90d7561b854629252849"
+    },
+    {
+      "id": "A_P_hgr2B_id10_1",
+      "split": "train",
+      "group": "HGR2B_id10",
+      "clip": "A_P_hgr2B_id10_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/A_P_hgr2B_id10_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "c4f647461edb55f20288c10608ae0f2b10a0373f371a9d8e708b91c0642d22d3",
+      "mask": "masks/A_P_hgr2B_id10_1.png",
+      "mask_sha256": "e9efa7ed27e6f732e49259216d298f0cd93c16eaad525d9f638e165b7e9fca5a",
+      "dhash": "f4ff0efff97fe4bfec5fce5f867fa33f833703970697f72fd8ddbb175adb52b5"
+    },
+    {
+      "id": "A_P_hgr2B_id11_1",
+      "split": "train",
+      "group": "HGR2B_id11",
+      "clip": "A_P_hgr2B_id11_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/A_P_hgr2B_id11_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "31f05825463c5bade872bea7101b0921d133c97e769eaf4a5176aa2353a3453a",
+      "mask": "masks/A_P_hgr2B_id11_1.png",
+      "mask_sha256": "fa1bde4a9f4844addbe11ebe722cad384236c9768b9c794f3ab2bc9fe211426c",
+      "dhash": "e35fdcffbcbfbe4fce4f872f172f432f833f07970797d72fe8dfaebfadbf335d"
+    },
+    {
+      "id": "A_P_hgr2B_id12_1",
+      "split": "train",
+      "group": "HGR2B_id12",
+      "clip": "A_P_hgr2B_id12_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/A_P_hgr2B_id12_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "fe0d9338de162b423526ba398668a031aad3c80912b3e544045525d78929c954",
+      "mask": "masks/A_P_hgr2B_id12_1.png",
+      "mask_sha256": "46415fd6aba042fb08187fba3020f202574a27c74fc275b3689b2dd0221c8f27",
+      "dhash": "0f5ff8fff47ff26f872f072f639f8197019f034f9317f57fdebfadef5bbe56ba"
+    },
+    {
+      "id": "S_A_hgr2B_id01_1",
+      "split": "train",
+      "group": "HGR2B_id01",
+      "clip": "S_A_hgr2B_id01_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/S_A_hgr2B_id01_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "216b747373fb2cdb8c937c40e1c89f3b3a4465a98b0b810b2661c874d89733e5",
+      "mask": "masks/S_A_hgr2B_id01_1.png",
+      "mask_sha256": "6f8e04bb60e089f3f039bea96e3526b9a72f54f1f73ce63413a3f1050f55d342",
+      "dhash": "70129ec279f120e488550c7b662f8b3f019d418981cbc193a069008b001600aa"
+    },
+    {
+      "id": "S_A_hgr2B_id02_1",
+      "split": "train",
+      "group": "HGR2B_id02",
+      "clip": "S_A_hgr2B_id02_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/S_A_hgr2B_id02_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "9c13e40841550d59d7cdd4a3a87d9f06a337a48722d7385600a1475d59b08798",
+      "mask": "masks/S_A_hgr2B_id02_1.png",
+      "mask_sha256": "6b9e4a3203a4444cedcc35125742f6644575f5061e514fe2c215be7732337f9c",
+      "dhash": "e7fe89ff2aff2adf24f759fb381b70dff0cb718bf99ffe7ffbd7dd77b5b632b2"
+    },
+    {
+      "id": "S_A_hgr2B_id03_1",
+      "split": "train",
+      "group": "HGR2B_id03",
+      "clip": "S_A_hgr2B_id03_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/S_A_hgr2B_id03_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "c0d6f1166623e96f579ab4a51bbf4ada1e18a767b190a310bb921cf187805cf6",
+      "mask": "masks/S_A_hgr2B_id03_1.png",
+      "mask_sha256": "31fc6627a868ee94a37ff103ee6f567e8143d3328f0fb7cc389624f275d50273",
+      "dhash": "9d5e66bbe6ff326f336f3bff797ff97f58ff3cb739b786ff54dd2ad7355b2994"
+    },
+    {
+      "id": "S_A_hgr2B_id05_1",
+      "split": "train",
+      "group": "HGR2B_id05",
+      "clip": "S_A_hgr2B_id05_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/S_A_hgr2B_id05_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "e9de17704c3628d6682bb7e405095d5f99eda8907ac505de17d7a2b6b88a3972",
+      "mask": "masks/S_A_hgr2B_id05_1.png",
+      "mask_sha256": "edc57509883841bf9842723f42174aabdbb861f9df9080af296e4e2c8f96c241",
+      "dhash": "516e1e7761bb305f122f0f171797f3cb10c790e791a75ccf54372acf15365255"
+    },
+    {
+      "id": "S_A_hgr2B_id07_1",
+      "split": "train",
+      "group": "HGR2B_id07",
+      "clip": "S_A_hgr2B_id07_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/S_A_hgr2B_id07_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "bd6cc9f49656855e2eb2b57500c35c21013d9d3e2e1ca2e5a9595410b4637399",
+      "mask": "masks/S_A_hgr2B_id07_1.png",
+      "mask_sha256": "c969bda023f5056d1b8249b8d310076c0cd02e5c7760eeef4af349a64ebdabb8",
+      "dhash": "bfffbe7fb5c789c788e793e79fe7fb67e76787e7f5a7fdcffe37ffefbaff3bbd"
+    },
+    {
+      "id": "S_A_hgr2B_id10_1",
+      "split": "train",
+      "group": "HGR2B_id10",
+      "clip": "S_A_hgr2B_id10_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/S_A_hgr2B_id10_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "f5df810b87f396de5eb2cd2e90380c47646adb15cdfe44e57c57219d1a5b7d25",
+      "mask": "masks/S_A_hgr2B_id10_1.png",
+      "mask_sha256": "8b41ff7c12886fc14e414386d9de3731c50e0500538c59a58c1d5ca8d7dadb4d",
+      "dhash": "e6ff9efff97fe97fecbf9cbf8e7fc65f065f062f0d3fe65ff9bdae37b5b62ab5"
+    },
+    {
+      "id": "S_A_hgr2B_id11_1",
+      "split": "train",
+      "group": "HGR2B_id11",
+      "clip": "S_A_hgr2B_id11_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/S_A_hgr2B_id11_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "d1fcfe91f323da229b55daf578537816a389a6c048fb003e3ae9249633445257",
+      "mask": "masks/S_A_hgr2B_id11_1.png",
+      "mask_sha256": "f1dc29edb3f077a3375681c1f987c488076c69a993121eb917005d969420c53b",
+      "dhash": "66ff997fb8bf3cbf4e5f8e5f265f473f032f069f061ff67fddbfb77fb5bf555d"
+    },
+    {
+      "id": "S_A_hgr2B_id12_1",
+      "split": "train",
+      "group": "HGR2B_id12",
+      "clip": "S_A_hgr2B_id12_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/S_A_hgr2B_id12_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "0b57d50c3d0712cad95c98d52550f5a3a9c86856c3d2ebe521363455f5430e6e",
+      "mask": "masks/S_A_hgr2B_id12_1.png",
+      "mask_sha256": "dd8f6a5e437e13d3772d30ec59503d59dfe0aedc8be9c65dfe5479e3bb330cd8",
+      "dhash": "a9df56ffa97fa8bf045f0e5f477f032f033f039783177b3fecdfb7775bbe66ba"
+    },
+    {
+      "id": "V_A_hgr2B_id01_1",
+      "split": "train",
+      "group": "HGR2B_id01",
+      "clip": "V_A_hgr2B_id01_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/V_A_hgr2B_id01_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "0476929884c33957bc40f7a8b4e4b44d33cf456ac81deeea7922654b223926cd",
+      "mask": "masks/V_A_hgr2B_id01_1.png",
+      "mask_sha256": "5f6748b6c0ea4e92211295d8653db4f57db7af08d44f30679699f968f377d732",
+      "dhash": "47c8bcf198f2c4590e7a162ee727932bd33de315e312ea92ead3413500170015"
+    },
+    {
+      "id": "V_A_hgr2B_id02_1",
+      "split": "train",
+      "group": "HGR2B_id02",
+      "clip": "V_A_hgr2B_id02_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/V_A_hgr2B_id02_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "8f9b85059331afcc22979419b7a21e017a8cd3aa700c685110ccd67ea54ba128",
+      "mask": "masks/V_A_hgr2B_id02_1.png",
+      "mask_sha256": "29328d286b41a0d3784b211fa11ac7869fbd9e8429bfcb2bf8a6b74abe2afba5",
+      "dhash": "e37e89fb29df2adf26f758ff381f78cffcefb0e7f98ffd4ffe6f79dd5b5e1a59"
+    },
+    {
+      "id": "V_A_hgr2B_id04_1",
+      "split": "train",
+      "group": "HGR2B_id04",
+      "clip": "V_A_hgr2B_id04_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/V_A_hgr2B_id04_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "f4c35cdc3d70f2955435c900fb3e38c08002efcb105bc941e09ef28cd405bf38",
+      "mask": "masks/V_A_hgr2B_id04_1.png",
+      "mask_sha256": "84be101331175c8c6258ad2adb95569014a0107f457c8a63b46c0f793d97e9eb",
+      "dhash": "aade197be57fe2ef196f1cafce5f166f0b1f039703178b1a5ad72db612d61158"
+    },
+    {
+      "id": "V_A_hgr2B_id06_1",
+      "split": "train",
+      "group": "HGR2B_id06",
+      "clip": "V_A_hgr2B_id06_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/V_A_hgr2B_id06_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "6aecf2d97a767e7a9cb074052951a2970397945a65f998ae9946eba27b569793",
+      "mask": "masks/V_A_hgr2B_id06_1.png",
+      "mask_sha256": "c3d63ab98b886b33e5317ff761958acb25316afe6bedbcb4c7eb79eb78fdc343",
+      "dhash": "90da5ebff17fc4b70cbfa65f165f333f0b2f039793b7a2af569f295b34db2959"
+    },
+    {
+      "id": "V_A_hgr2B_id07_1",
+      "split": "train",
+      "group": "HGR2B_id07",
+      "clip": "V_A_hgr2B_id07_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/V_A_hgr2B_id07_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "f0579572605bc1ff683dd41c4e7f11a0ccf97fcc38d3e810427c3bbc522a7edd",
+      "mask": "masks/V_A_hgr2B_id07_1.png",
+      "mask_sha256": "b9b9b93815b892f6e4eff0243aed979ac1d38bb8ea3a153b8c8524fc69cfb53c",
+      "dhash": "bfffbe3fbdcf05cf19cf12ef9def79efe3cf83cfc7cbc74ffbbffbbfbb7f3bad"
+    },
+    {
+      "id": "V_A_hgr2B_id10_1",
+      "split": "train",
+      "group": "HGR2B_id10",
+      "clip": "V_A_hgr2B_id10_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/V_A_hgr2B_id10_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "35f4c672ce43507457759f343e20dee2b950e56e24644d675b739fceb8b4d85b",
+      "mask": "masks/V_A_hgr2B_id10_1.png",
+      "mask_sha256": "fa218cb5f1195fcf0c5566b3f80f143a5a4930c83d72ecef5ea20e700da202e2",
+      "dhash": "e6ff9eff797f697fecbf9eff8e5fa65f865f0727062f0d5f6d5fb35736da32b5"
+    },
+    {
+      "id": "V_A_hgr2B_id11_1",
+      "split": "train",
+      "group": "HGR2B_id11",
+      "clip": "V_A_hgr2B_id11_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/V_A_hgr2B_id11_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "0beea709d09c5a24d00713978456e9459f649492cbd095f625ac4f8db6147900",
+      "mask": "masks/V_A_hgr2B_id11_1.png",
+      "mask_sha256": "8c948f33090def21f13272aa7e8e28a74fa27830d2ca03dab5fff70780d6d66b",
+      "dhash": "c6dfb97f78bf3cbf4e5f0e5f265fc33f032f06bf073fc53fd53fbaffb53f555d"
+    },
+    {
+      "id": "V_A_hgr2B_id12_1",
+      "split": "train",
+      "group": "HGR2B_id12",
+      "clip": "V_A_hgr2B_id12_1",
+      "role": "positive",
+      "image": "public/hgr/hgr2b/rgb/V_A_hgr2B_id12_1.jpg",
+      "source_url": "https://sun.aei.polsl.pl/~mkawulok/gestures/",
+      "image_sha256": "ee7f67f9f2b7cacad11de3630879376da36287baf8d1a4aa6fd7ccf19dfdf01e",
+      "mask": "masks/V_A_hgr2B_id12_1.png",
+      "mask_sha256": "b123fbe0e04837ab82cb09a3ac1846fab2f2844bd0db189346c21c16c824afa7",
+      "dhash": "537fadffd2ffd17f1caf1cffce5f077f032f0397031f06afd4bf6b5f57af536e"
+    },
+    {
+      "id": "hagrid_3549",
+      "split": "train",
+      "group": "hagrid_public_train",
+      "clip": "hagrid_3549",
+      "role": "positive",
+      "image": "public/hagrid_supplement/hagrid_3549/rgb.jpg",
+      "source_url": "https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p",
+      "image_sha256": "c4966b73741325560472298437098195d689c0a50d90f1f58dcde88dc09da777",
+      "mask": "masks/hagrid_3549.png",
+      "mask_sha256": "d81c8885a0abee981b9b329a332715e05f1ae2fd4df531551fe37d412610d63d",
+      "dhash": "e1173107318f210701067113633320eeb47a863a925a927a9b32db26d3375b27"
+    },
+    {
+      "id": "hagrid_12381",
+      "split": "train",
+      "group": "hagrid_public_train",
+      "clip": "hagrid_12381",
+      "role": "positive",
+      "image": "public/hagrid_supplement/hagrid_12381/rgb.jpg",
+      "source_url": "https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p",
+      "image_sha256": "cf505ca88787f660560bd7c7041e63972e2c43bf70de02d6305e6a509d3101dd",
+      "mask": "masks/hagrid_12381.png",
+      "mask_sha256": "6b72cb1d4f124b726123d51b65edc1e8b23c3b007d47f3a79b3e2f27a081a90f",
+      "dhash": "ccf9ccf9ccd5e093f267f666b735bb279b3dff9bffe7fff8ffffffffffffffff"
+    },
+    {
+      "id": "hagrid_15927",
+      "split": "train",
+      "group": "hagrid_public_train",
+      "clip": "hagrid_15927",
+      "role": "positive",
+      "image": "public/hagrid_supplement/hagrid_15927/rgb.jpg",
+      "source_url": "https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p",
+      "image_sha256": "187a7838217d62d9a0a1114c97ff0ffeb9fe81ffeedf4c053396823287f5cbb2",
+      "mask": "masks/hagrid_15927.png",
+      "mask_sha256": "72e568fe6d274c72b026b51fb32cab98e1340db5b7cf0cf9a3e83f25b12e036f",
+      "dhash": "e67ae67ae672e638e63ce538e678f2e0f2d8fad8fad8fac0faa0fa80f980f980"
+    },
+    {
+      "id": "hagrid_14159",
+      "split": "train",
+      "group": "hagrid_public_train",
+      "clip": "hagrid_14159",
+      "role": "positive",
+      "image": "public/hagrid_supplement/hagrid_14159/rgb.jpg",
+      "source_url": "https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p",
+      "image_sha256": "566bb5d274ba92eaad178237f63f34b3dad5d2d428d1f7a7f90b39c71124bead",
+      "mask": "masks/hagrid_14159.png",
+      "mask_sha256": "e6b0a72942dc58d7c92b056cfe151c6e813e5b1e9d921264b203a566c7019aba",
+      "dhash": "98659a37b936f2e6ab66b1e6b1c6a987a587ad87a986a5868187a986af870d93"
+    }
+  ],
+  "debug_train": [
+    {
+      "class": "one",
+      "session": "20261130T213857_2c62badb",
+      "file": "one_far_low_confidence_or_empty_mask_no_action_rgb",
+      "source_sha256": "63a91030b640c7d6941516fcc44bdf47697df33d6ae7289eea04cc15ef9ad15e",
+      "reference_sha256": "51f5f3fcff5960f16ed930e11e506940e1c3a7daeca3d0a7812eff18600c5496",
+      "origin": "assistant visual trace",
+      "split": "debug_train",
+      "native_mirrored_back": true
+    },
+    {
+      "class": "fist",
+      "session": "20261130T213857_2c62badb",
+      "file": "peace_far_low_confidence_or_empty_mask_no_action_rgb",
+      "source_sha256": "a75b62cfeaec0f67411cef8bb7313e989306785050d461b31d144622c2a9a99a",
+      "reference_sha256": "eb76be472cff34726e54ebda2f8740452d501e7e7d0e30e4ab8942a3881438c4",
+      "origin": "assistant visual trace",
+      "split": "debug_train",
+      "native_mirrored_back": true
+    },
+    {
+      "class": "palm",
+      "session": "20261130T213857_2c62badb",
+      "file": "release_peace_action_rgb",
+      "source_sha256": "d8774e865c1ccae368ebd407162238865512be772da547d53262c1b4f5d7e13e",
+      "reference_sha256": "3aac5cf00eb2613119d3f93410da1e6a55b0f23cc5af3d9a1e28b61285a65e2e",
+      "origin": "assistant visual trace",
+      "split": "debug_train",
+      "native_mirrored_back": true
+    },
+    {
+      "class": "peace",
+      "session": "20261201T120449_6e9f2697",
+      "file": "peace_near_mid_native",
+      "source_sha256": "1e6f400ecf6e066fe724e2172597913c9d59848f81f5f5019a0c8917990810f3",
+      "reference_sha256": "83c48a45123bb07a016fbb8fdac936e7c0e09ae51bacc7b7a3ad6de30073a815",
+      "origin": "assistant visual trace",
+      "split": "debug_train",
+      "native_mirrored_back": false
+    }
+  ],
+  "examples_per_epoch": 130,
+  "source_scales": [
+    1.4,
+    1.66
+  ],
+  "debug_scales": [
+    1.35,
+    1.5,
+    1.65,
+    1.8
+  ],
+  "augmentation": "mirroring and intensity affine transform; no independent camera frames used"
+}

@@ -1,0 +1,14 @@
+{
+  "seed": 27,
+  "size": 256,
+  "batch_size": 5,
+  "epochs": 60,
+  "learning_rate": 0.001,
+  "min_lr": 0.00008,
+  "hard_batch": 3,
+  "reject_weight": 0.5,
+  "score_grid": [0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.92, 0.97],
+  "mask_grid": [0.4, 0.5, 0.6],
+  "recall_fraction": 0.8,
+  "boundary_tolerance_px": 2
+}

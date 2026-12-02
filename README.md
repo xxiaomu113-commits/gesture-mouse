@@ -1,0 +1,54 @@
+# 基于目标检测的手势操控
+
+《深度学习实践》进阶第 1 题。输入单手图像，输出手势类别和原图大小的逐像素手部二值掩码。Windows 界面提供摄像头轮廓预览和指令状态。默认只记录拟动作。第 5 阶段历史实拍实际鼠标发送次数为 0，本人视频由提交者另行提供。
+
+| ID | 手势 | 指令 |
+|---:|---|---|
+| 1 | `one` 单伸食指 | 掩码指尖控制光标 |
+| 2 | `fist` 握拳 | 同手从稳定食指切换至稳定握拳后单击一次 |
+| 3 | `peace` 食中两指张开 | 限频向上滚动 |
+| 4 | `palm` 五指张开 | 限频向下滚动 |
+| 0 / 拒识 | 无手、多手冲突、非目标姿势或低质量结果 | 停止拟动作 |
+
+## 推荐配置
+
+使用 [`recommended_config.json`](artifacts/model_final/recommended_config.json)。MediaPipe Hand Landmarker 定位掌和指关节，项目的几何规则判定手势。`camera_mask.pt` 在 128×128 手部区域预测逐像素分数，经恢复到原图、0.50 二值化及组件一致性检查后输出轮廓。`hand_pose.pt` 提供规则类别的辅助 softmax 分数，该分数未校准。配置保留第 4 阶段锁定权重和阈值供运行时启动校验，摄像头域分支使用自己的 128×128 网络推理。
+
+## 环境和单图推理
+
+实测环境为 Windows、Python 3.9.25、NVIDIA RTX 4050 Laptop、CUDA 12.4、PyTorch 2.6.0+cu124、MediaPipe 0.10.21、OpenCV 4.11.0.86、Pillow 11.3.0 和 NumPy 1.24.0。原工作区使用 Anaconda `nlp` 解释器和 `data/.deps` 下的 MediaPipe 与 `opencv-python`。该目录是本机安装文件。`requirements.txt` 使用 MediaPipe 声明的 `opencv-contrib-python` 同版本发行包提供 `cv2`，环境复测使用原本机依赖。
+
+新环境使用 Windows x64 Python 3.9 至 3.11 和支持 CUDA 12.4 的驱动。现有代码将训练和推理张量放在 CUDA 上。命令从仓库根目录运行。通过 `venv` 创建环境时，PowerShell 可直接调用解释器。
+
+```powershell
+py -3.11 -m venv .venv
+$py = '.\.venv\Scripts\python.exe'
+& $py -m pip install -r requirements.txt
+& $py -c "import torch,cv2,mediapipe; print(torch.__version__, torch.cuda.is_available(), cv2.__version__, mediapipe.__version__)"
+```
+
+按[复现说明](REPRODUCIBILITY.md)准备 `data/stage05_models/hand_landmarker.task` 和三个本地权重，以及任意合法获得的输入图像。推理只依赖模型资产和输入图像，历史会话、训练数据及 COCO 真值用于复训或评估。
+
+```powershell
+& $py scripts/model_final.py predict .\data\public\hgr\hgr2b\rgb\1_A_hgr2B_id16_1.jpg .\output\one --config .\artifacts\model_final\recommended_config.json
+```
+
+输出包括 `prediction.json`、`overlay.png` 和识别通过时的 `mask_0.png`。本机复跑结果为 `one` 0.9856、`peace` 0.4053，两个掩码均为 400×604。执行同一入口时，空办公室图走 `guard_no_hand`，保持零实例。`peace` 示例的分数低于候选实验中的 0.55，推荐配置仍由几何规则判定。
+
+已有 Windows 界面入口如下，进入后由使用者手动启动摄像头。
+
+```powershell
+& $py scripts/live_gesture.py --mode debug --config .\artifacts\model_final\recommended_config.json
+```
+
+## 训练、评估和证据
+
+完整前置文件、下载地址、实际训练参数、哈希及运行顺序见[复现说明](REPRODUCIBILITY.md)。`scripts/model_final.ps1`、`scripts/start_stage05.ps1`、`scripts/stage05_tools.ps1` 和部分 `artifacts` 历史命令脚本采用本机 `nlp` 与 `data/.deps` 路径。独立环境使用对应的 Python 入口。
+
+| 证据 | 文件 |
+|---|---|
+| 第 4 阶段原始锁定对比 | [说明](artifacts/stage04/README.md)、[数据清单](artifacts/stage04/data_manifest.json)、[锁定文件](artifacts/stage04/evaluation_lock.json)、[指标](artifacts/stage04/comparison.csv) |
+| 最终配置复评 | [说明](artifacts/model_final/README.md)、[汇总指标](artifacts/delivery/model_metrics_summary.json)、[训练记录](artifacts/model_final/training.json) |
+| Git 提交范围 | [提交清单](SUBMISSION.md) |
+
+同源复评使用已报告过的 HGR2B 未见参与者测试集。摄像头历史帧用作回归，四张像素描边参考参与过分割适配。此前未用的两张独立静态公开照片均被拒识。普通室内场景仍缺覆盖四类和难负例的独立验证。代码仓库链接待填写。

@@ -1,0 +1,20 @@
+[
+  {
+    "key": "lecture", "author": "Paul The Writer", "license": "CC0 1.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Empty_Lecture_Room_Interior.jpg",
+    "asset_url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Empty_Lecture_Room_Interior.jpg",
+    "note": "逐图目视，座位排、窗边、地面和近景均无可见手。"
+  },
+  {
+    "key": "modular", "author": "Germsteel", "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Empty_interior_half_portable_modular_classroom_IMG_7277.jpg",
+    "asset_url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Empty_interior_half_portable_modular_classroom_IMG_7277.jpg",
+    "note": "逐图目视，空教室墙面、白板、窗、地板及旗帜均无可见手。"
+  },
+  {
+    "key": "office", "author": "Roger Gregory", "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Empty_Office.jpg",
+    "asset_url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Empty_Office.jpg",
+    "note": "逐图目视，隔断内外、玻璃旁及前景均无可见手。"
+  }
+]

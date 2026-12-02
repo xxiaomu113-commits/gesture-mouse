@@ -1,0 +1,5 @@
+split,variant,candidate,epoch,confidence,mask_threshold,positive_images,class_correct,class_and_iou50,miss_no_match,mean_iou,mean_dice,mean_boundary_f1,empty_false_triggers,empty_images,empty_rate,hard_false_triggers,hard_images,hard_rate
+val,baseline,False,33,0.92,0.6,13,10,10,3,0.6952806956178347,0.7302206635663838,0.6658160529370911,0,1,0.0,0,5,0.0
+test,baseline,False,33,0.92,0.6,11,5,5,6,0.3972356432124151,0.42377249415495366,0.3665329670202974,0,1,0.0,2,6,0.3333333333333333
+val,reject,True,24,0.75,0.4,13,13,13,0,0.8246304303196292,0.9015511669029797,0.7640293341627125,0,1,0.0,0,5,0.0
+test,reject,True,24,0.75,0.4,11,5,5,6,0.3808972204596948,0.41234178916034236,0.354429510121923,1,1,1.0,2,6,0.3333333333333333
