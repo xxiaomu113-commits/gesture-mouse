@@ -28,8 +28,9 @@ class AnalysisFrame(PreviewFrame):
 
 
 class DesktopPipeline:
-    def __init__(self, runtime, cv2):
+    def __init__(self, runtime, cv2, *, trace_three=False):
         self.runtime, self.cv2 = runtime, cv2
+        self.inference_options = {"trace_three": True} if trace_three else {}
         self.mirror = runtime.c["mirror"]
         self.condition = Condition()
         self.preview = self.result = self.pending = None
@@ -66,7 +67,7 @@ class DesktopPipeline:
                     self.pending = None
                 if perf_counter() - preview.captured > self.runtime.c["max_gap_seconds"]:
                     continue
-                masks, slots, label, tip, state = self.runtime.infer(native)
+                masks, slots, label, tip, state = self.runtime.infer(native, **self.inference_options)
                 detail = dict(self.runtime.raw_evidence)
                 started = perf_counter()
                 shown = preview.image.copy()

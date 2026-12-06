@@ -1,4 +1,4 @@
-"""Desktop-only pose rules and one-shot clicks using the existing hand mask."""
+"""Desktop-only pose rules and mouse actions using the existing hand mask."""
 
 from collections import deque
 import math
@@ -11,6 +11,7 @@ from gesture_actions import Action, Controller
 
 CLICK_GESTURES = {"thumbs_up": "double_click", "joined_two": "right_click"}
 AIM_CLICKS = {"fist": "click", "thumbs_up": "double_click"}
+LEFT_HOLD_POSE = "spread_three"
 
 
 def cosine(a, b):
@@ -79,20 +80,70 @@ def one_foreground(frame, domain, points, raw):
     return mask, tuple(float(x) for x in tip)
 
 
-def click_pose(points):
+def click_pose(points, three=None):
     palm_width = np.linalg.norm(points[5] - points[17])
+    if three is not None:
+        three.update(palm_width_px=float(palm_width), rejection="small_palm")
     if palm_width < 8:
         return None
     extended, curled = [], []
-    for start in (5, 9, 13, 17):
+    fingers = {}
+    for name, start in zip(("index", "middle", "ring", "little"), (5, 9, 13, 17)):
         base, pip, dip, tip = points[start:start + 4]
         alignment = cosine(pip - base, tip - dip)
         reach = np.linalg.norm(tip - points[0]) / max(1, np.linalg.norm(pip - points[0]))
         extended.append(alignment > .65 and reach > 1.13)
         curled.append(alignment < .35 or reach < 1.02)
+        if three is not None:
+            fingers[name] = {"alignment": alignment, "wrist_reach": float(reach),
+                             "extended": bool(extended[-1]), "curled": bool(curled[-1])}
 
     thumb_base, thumb_joint, thumb_tip = points[2:5]
     thumb_axis = thumb_tip - thumb_base
+    thumb_distance = np.linalg.norm(thumb_tip - points[5]) / palm_width
+    across = (points[17] - points[5]) / palm_width
+    toward_fingers = np.array([-across[1], across[0]])
+    if np.dot(toward_fingers, points[9] - points[0]) < 0:
+        toward_fingers *= -1
+    thumb_across = np.dot(thumb_tip - points[5], across) / palm_width
+    thumb_forward = np.dot(thumb_tip - points[5], toward_fingers) / palm_width
+    # A tucked thumb often rests across the ring/little side of the palm.
+    thumb_tucked = (thumb_across >= -.16 and thumb_distance <= .65
+                    or .15 <= thumb_across <= 1.25 and abs(thumb_forward) <= .70)
+    hand_axis = points[9] - points[0]
+    span_squared = max(1, np.dot(hand_axis, hand_axis))
+    little_forward = np.dot(points[20] - points[17], hand_axis) / span_squared
+    little_behind_ring = np.dot(points[16] - points[20], hand_axis) / span_squared
+    little_reach = np.linalg.norm(points[20] - points[0]) / max(1, np.linalg.norm(points[18] - points[0]))
+    # The thumb can pin the little finger nearly straight but against the palm.
+    little_tucked = ((not extended[-1] and curled[-1]) or
+                     (little_reach < 1.21 and little_forward < .47 and little_behind_ring > .33))
+    ring = points[13:17]
+    ring_segments = np.diff(ring, axis=0)
+    ring_arc = np.linalg.norm(ring[-1] - ring[0]) / max(1, np.linalg.norm(ring_segments, axis=1).sum())
+    ring_reach = np.linalg.norm(ring[-1] - points[0]) / max(1, np.linalg.norm(ring[1] - points[0]))
+    ring_extended = extended[2] or (not curled[2] and ring_reach > 1.10 and ring_arc >= .90)
+    gaps = np.linalg.norm(np.diff(points[[8, 12, 16]], axis=0), axis=1) / palm_width
+    reasons = []
+    for name, is_extended in zip(("index", "middle", "ring"), (*extended[:2], ring_extended)):
+        if not is_extended:
+            reasons.append(f"{name}_not_extended")
+    if not little_tucked:
+        reasons.append("little_not_tucked")
+    if not thumb_tucked:
+        reasons.append("thumb_not_tucked")
+    for name, gap in zip(("index_middle", "middle_ring"), gaps):
+        if gap < .28:
+            reasons.append(f"{name}_too_close")
+    if three is not None:
+        fingers["ring"].update(three_extended=bool(ring_extended), arc_straightness=float(ring_arc))
+        three.update(fingers=fingers, thumb_index_base_ratio=float(thumb_distance),
+                     thumb_across_palm=float(thumb_across), thumb_forward=float(thumb_forward),
+                     little_forward=float(little_forward), little_behind_ring=float(little_behind_ring),
+                     thumb_tucked=bool(thumb_tucked),
+                     little_tucked=bool(little_tucked),
+                     gaps=dict(zip(("index_middle", "middle_ring"), map(float, gaps))),
+                     reasons=reasons, rejection=reasons[0] if reasons else None)
     if all(curled):
         upright = -thumb_axis[1] > .8 * np.linalg.norm(thumb_axis)
         above_knuckles = min(points[6, 1], points[10, 1]) - thumb_tip[1] > .24 * palm_width
@@ -105,14 +156,24 @@ def click_pose(points):
         thumb_tucked = np.linalg.norm(thumb_tip - points[5]) <= .75 * palm_width
         if parallel and .12 * palm_width <= gap <= .50 * palm_width and thumb_tucked:
             return "joined_two"
+    if not reasons:
+        return LEFT_HOLD_POSE
     return None
 
 
-def infer_click(frame, domain, hands):
+def infer_click(frame, domain, hands, three=None, three_masks=None):
+    if three is not None:
+        three.update(landmark_hands=len(hands), geometry=None, mask=None)
     if len(hands) != 1:
+        if three is not None:
+            three["rejection"] = "multiple_hands" if hands else "no_hand"
         return None
     points, side = hands[0]
-    pose = click_pose(points)
+    geometry = {} if three is not None else None
+    pose = click_pose(points, geometry)
+    if three is not None:
+        three.update(geometry=geometry, click_pose=pose, rejection=geometry["rejection"],
+                     landmarks=points.tolist())
     if pose is None:
         return None
     palm = points[[0, 5, 9, 13, 17]].mean(axis=0)
@@ -120,6 +181,17 @@ def infer_click(frame, domain, hands):
     detail = {"landmark_hands": 1, "pose": pose, "score_kind": "mask_component_fraction",
               "track": [float(palm[0]), float(palm[1]), float(span), side]}
     raw = domain.segment(frame, points)
+    if pose == LEFT_HOLD_POSE:
+        if three_masks is not None:
+            three_masks.append(raw)
+        check = detail["mask_check"] = {}
+        mask = domain.guard.refine(raw, points, pose, check)
+        if three is not None:
+            three.update(mask=check, rejection=check.get("rejection"))
+        if mask is None:
+            return [], None, None, "desktop_hold_mask_rejected", detail
+        score = np.count_nonzero(mask) / max(1, np.count_nonzero(raw))
+        return [(None, score, mask)], pose, None, "gesture", detail
     # The existing fist checks retain the palm component and cover all four knuckles.
     mask = domain.guard.refine(raw, points, "fist")
     if mask is not None:
@@ -147,6 +219,7 @@ class DesktopController:
         self.candidate = self.last_time = None
         self.started = 0.0
         self.frames = 0
+        self.holding_left = False
         self.clear_aim()
         self.pointer_reason = "waiting_for_index"
 
@@ -165,11 +238,15 @@ class DesktopController:
     def delivered_move(self, _tip, screen):
         self.screen = screen
 
+    def track_continues(self, track, previous, now):
+        return (track is not None and self.track is not None and previous is not None
+                and 0 < now-previous <= min(.14, self.legacy.c["max_gap_seconds"])
+                and track[3] == self.track[3] and min(track[2], self.track[2]) > 0
+                and math.dist(track[:2], self.track[:2]) <= .60*min(track[2], self.track[2])
+                and .65 <= track[2]/self.track[2] <= 1.55)
+
     def focus(self, now, previous, observed, track, geometry):
-        if track is None or (self.track is not None and (
-                previous is None or now-previous > .14 or track[3] != self.track[3]
-                or math.dist(track[:2], self.track[:2]) > .60*min(track[2], self.track[2])
-                or not .65 <= track[2]/self.track[2] <= 1.55)):
+        if track is None or (self.track is not None and not self.track_continues(track, previous, now)):
             self.clear_aim()
             self.legacy.reset()
             self.pointer_reason = "track_reset"
@@ -237,12 +314,22 @@ class DesktopController:
     def step(self, now, label, tip=None, *, track=None, state=None, armed=True, geometry=None):
         config = self.legacy.c
         previous = self.last_time
+        # A run of visible, recognized frames or explicit no-hand frames can release a click.
+        observed = "no_hand" if state == "guard_no_hand" else label if state == "gesture" else None
+        if self.holding_left:
+            if armed and observed == LEFT_HOLD_POSE and self.track_continues(track, previous, now):
+                self.track, self.last_time = track, now
+                self.pointer_reason = "left_button_held"
+                return []
+            self.reset()
+            self.pointer_reason = "left_button_released"
+            return [Action("left_up")]
         if self.last_time is not None and not 0 < now - self.last_time <= config["max_gap_seconds"]:
             self.reset()
         self.last_time = now
         self.pointer_reason = state or "waiting_for_index"
-        # A run of visible, recognized frames or explicit no-hand frames can release a click.
-        observed = "no_hand" if state == "guard_no_hand" else label if state == "gesture" else None
+        if observed == LEFT_HOLD_POSE and not self.track_continues(track, previous, now):
+            self.candidate = None
         if observed != self.candidate or observed is None:
             self.candidate, self.started, self.frames = observed, now, 1
         else:
@@ -250,6 +337,18 @@ class DesktopController:
         dwell = max(config["stable_seconds"], .20 if observed in CLICK_GESTURES else .24)
         stable = (observed is not None and self.frames >= config["stable_frames"]
                   and now - self.started >= dwell)
+        if observed == LEFT_HOLD_POSE:
+            self.focus(now, previous, None, track, geometry)
+            if armed and stable and track is not None:
+                self.clear_aim()
+                self.legacy.reset()
+                self.track = track
+                self.holding_left = True
+                self.latched = None
+                self.pointer_reason = "left_button_held"
+                return [Action("left_down")]
+            self.pointer_reason = "confirming_three_fingers"
+            return []
         transient = self.frozen and not stable and observed in ("peace", "palm", "joined_two")
         blocked = self.focus(now, previous, None if transient else observed, track, geometry)
         if self.pointer_reason == "track_reset" and observed in AIM_CLICKS:
