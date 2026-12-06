@@ -1,5 +1,19 @@
 # 基于目标检测的手势操控
 
+## 下载并运行
+
+[下载 Windows 运行包（v1.0.0）](https://github.com/xxiaomu113-commits/gesture-mouse/releases/download/v1.0.0/gesture-mouse-windows.zip) · [发布页](https://github.com/xxiaomu113-commits/gesture-mouse/releases/tag/v1.0.0)
+
+需要 Windows x64、摄像头、Python 3.11 x64，以及支持 PyTorch CUDA 12.4 的 NVIDIA 显卡和驱动。运行包包含项目训练的三个权重。首次启动需要联网安装 Python 依赖并下载 Google Hand Landmarker 模型。
+
+解压运行包，在包含 `开始运行.md` 和 `Start-Desktop.ps1` 的目录打开 PowerShell，执行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Desktop.ps1
+```
+
+窗口打开后，依次点击 **Start camera** 和 **Enable desktop mouse**，再切换到要操作的应用。按 **F8** 停用鼠标控制，按 **F12** 退出。
+
 《深度学习实践》进阶第 1 题。输入单手图像，输出手势类别和原图大小的逐像素手部二值掩码。Windows 界面提供摄像头轮廓预览和指令状态。默认只记录拟动作。第 5 阶段历史实拍实际鼠标发送次数为 0，本人视频由提交者另行提供。
 
 | ID | 手势 | 指令 |
