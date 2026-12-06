@@ -6,13 +6,50 @@
 
 需要 Windows x64、摄像头、Python 3.11 x64，以及支持 PyTorch CUDA 12.4 的 NVIDIA 显卡和驱动。运行包包含项目训练的三个权重。首次启动需要联网安装 Python 依赖并下载 Google Hand Landmarker 模型。
 
-解压运行包，在包含 `开始运行.md` 和 `Start-Desktop.ps1` 的目录打开 PowerShell，执行：
+### 1. 安装并确认 Python 3.11
+
+在 PowerShell 执行下面的命令。已经安装 Python 3.11 的电脑可以跳过安装命令。安装完成后，关掉终端并重新打开 PowerShell，再检查版本。
 
 ```powershell
+# 仅在缺少 Python 3.11 时执行，安装 64 位版本
+winget install --id Python.Python.3.11 -e --source winget --architecture x64
+```
+
+```powershell
+# 检查 Python 启动器能否找到 3.11，预期显示 Python 3.11.x
+py -3.11 --version
+```
+
+### 2. 进入解压目录
+
+先在文件资源管理器中解压 `gesture-mouse-windows.zip`。如果解压到了其他位置，把下面第一条命令中的路径改成实际目录。
+
+```powershell
+# 进入下载的运行包目录。这里用默认「下载」目录举例
+Set-Location -LiteralPath "$env:USERPROFILE\Downloads\gesture-mouse-windows"
+
+# 确认当前目录有启动脚本，预期显示 True
+Test-Path -LiteralPath '.\Start-Desktop.ps1'
+```
+
+### 3. 检查安装和模型初始化
+
+```powershell
+# 首次创建独立 Python 环境并安装依赖，下载定位模型，然后检查模型和预览界面
+# -Check 模式会在初始化后退出，此时摄像头保持关闭
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Desktop.ps1 -Check
+```
+
+首次安装时，PowerShell 可能在 `Installing collected packages` 暂时没有新输出。请等待当前命令完成。看到 `CUDA model and preview UI initialized; Camera unopened.`，表示检查通过。
+
+### 4. 启动并验证鼠标操作
+
+```powershell
+# 正式启动。后续日常使用，在解压目录运行这一条即可
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Desktop.ps1
 ```
 
-窗口打开后，依次点击 **Start camera** 和 **Enable desktop mouse**，再切换到要操作的应用。按 **F8** 停用鼠标控制，按 **F12** 退出。
+窗口打开后，依次点击 **Start camera** 和 **Enable desktop mouse**。可先在浏览器打开包内的 [测试页面](examples/desktop-test.html)，试一下单食指移动、单食指转握拳点击，以及 V 字向上和张掌向下滚动。按 **F8** 停用鼠标控制，按 **F12** 退出。
 
 《深度学习实践》进阶第 1 题。输入单手图像，输出手势类别和原图大小的逐像素手部二值掩码。Windows 界面提供摄像头轮廓预览和指令状态。默认只记录拟动作。第 5 阶段历史实拍实际鼠标发送次数为 0，本人视频由提交者另行提供。
 
