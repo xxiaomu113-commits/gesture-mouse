@@ -27,6 +27,7 @@ TRACK = (200, 180, 66, "Right")
 PREVIOUS = PRIVATE / "sessions" / "20261201T121331_cf3134e0" / "events.jsonl"
 CLICK = PRIVATE / "sessions" / "20261201T123523_70095e24" / "events.jsonl"
 HOLD_EVIDENCE = PRIVATE / "desktop_left_hold"
+DRAG_EVIDENCE = PRIVATE / "desktop_drag"
 
 
 def landmarks(pose):
@@ -522,6 +523,98 @@ class DesktopModeTests(TestCase):
         self.assertFalse(app.armed)
         camera.close.assert_called_once()
         app.window.destroy.assert_called_once()
+
+    def test_enable_clicked_during_camera_warmup_arms_on_first_frame(self):
+        app = self.make_window()
+        app.enable()
+        self.assertFalse(app.armed)
+        self.assertEqual(self.native.inputs, [])
+        self.frame(app, "one", (.60, .41))
+        self.assertTrue(app.armed)
+        self.assertEqual(self.native.inputs, [])
+        for n in range(12):
+            self.frame(app, "one", (.60 - n * .01, .41))
+        self.assertTrue(any(entry[0] == "move" for entry in self.native.inputs))
+
+    def test_pausing_while_waiting_for_first_frame_cancels_enable(self):
+        app = self.make_window()
+        app.enable()
+        app.desktop_keys.pause_requested.set()
+        for n in range(12):
+            self.frame(app, "one", (.60 - n * .01, .41))
+        self.assertFalse(app.armed)
+        self.assertEqual(self.native.inputs, [])
+
+    def test_enable_expires_when_camera_cannot_deliver_a_frame(self):
+        app = self.make_window()
+        app.enable()
+        self.clock += 3.1
+        self.frame(app, "one", (.60, .41))
+        self.assertFalse(app.armed)
+        self.assertIsNone(app.desktop_enable_until)
+        self.assertEqual(self.native.inputs, [])
+        app.enable()
+        self.assertTrue(app.armed)
+
+    def test_cursor_resumes_after_releasing_three_finger_hold(self):
+        app = self.make_window()
+        self.frame(app, None, state="guard_no_hand", track=None)
+        app.enable()
+        target = self.desktop.pointer.pixel_target((.44, .41), RECTS)
+        self.native.cursor = target
+        for _ in range(9):
+            self.frame(app, LEFT_HOLD_POSE)
+        self.frame(app, "one", (.56, .41))
+        self.assertEqual(self.native.inputs, [(LEFT_DOWN, 0, target), (LEFT_UP, 0, target)])
+        self.assertFalse(self.desktop.left_held)
+        for n in range(12):
+            self.frame(app, "one", (.56 - n * .01, .41))
+        positions = [event[1] for event in self.native.inputs if event[0] == "move"]
+        self.assertGreater(len(positions), 2)
+        self.assertLess(positions[0][0], positions[-1][0])
+        self.assertTrue(app.armed)
+
+    def test_three_fingers_drag_from_current_cursor_until_released(self):
+        app = self.make_window()
+        self.frame(app, None, state="guard_no_hand", track=None)
+        app.enable()
+        start = self.native.cursor
+        for _ in range(10):
+            self.frame(app, LEFT_HOLD_POSE, (.60, .41))
+        self.assertEqual(self.native.inputs, [(LEFT_DOWN, 0, start)])
+        self.frame(app, LEFT_HOLD_POSE, (.598, .412))
+        self.assertEqual(self.native.inputs, [(LEFT_DOWN, 0, start)])
+        for i in range(1, 15):
+            self.frame(app, LEFT_HOLD_POSE, (.60 - i * .008, .41 + i * .004))
+        positions = [event[1] for event in self.native.inputs if event[0] == "move"]
+        self.assertGreater(len(positions), 3)
+        self.assertGreater(positions[-1][0], start[0] + 30)
+        self.assertGreater(positions[-1][1], start[1] + 15)
+        self.frame(app, None, state="guard_no_hand", track=None)
+        self.assertEqual(self.native.inputs[0], (LEFT_DOWN, 0, start))
+        self.assertEqual(self.native.inputs[-1], (LEFT_UP, 0, positions[-1]))
+        self.assertTrue(all(event[0] == "move" for event in self.native.inputs[1:-1]))
+        self.assertFalse(self.desktop.left_held)
+        save(DRAG_EVIDENCE / "drag_sequence.json", {"input": "constructed motion, simulated Win32",
+             "events": self.native.inputs, "frames": self.trajectory, "real_mouse_events": 0})
+
+    def test_f8_releases_moving_drag_before_next_result(self):
+        app = self.make_window()
+        self.frame(app, None, state="guard_no_hand", track=None)
+        app.enable()
+        for _ in range(10):
+            self.frame(app, LEFT_HOLD_POSE, (.60, .41))
+        self.frame(app, LEFT_HOLD_POSE, (.56, .43))
+        self.assertEqual(self.native.inputs[-1][0], "move")
+        cursor = self.native.cursor
+        app.desktop_keys.pause_requested.set()
+        self.frame(app, LEFT_HOLD_POSE, (.52, .45))
+        self.assertEqual(self.native.inputs[-1], (LEFT_UP, 0, cursor))
+        self.assertFalse(app.armed)
+        self.assertIsNone(self.desktop.drag_origin)
+        event_count = len(self.native.inputs)
+        self.frame(app, LEFT_HOLD_POSE, (.48, .47))
+        self.assertEqual(len(self.native.inputs), event_count)
 
     def test_stop_keys_latched_during_inference(self):
         app = self.make_window()

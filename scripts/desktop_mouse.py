@@ -94,10 +94,20 @@ class DesktopPointer:
             mapped.append(origin + fraction*(length-1))
         return visible_point(tuple(mapped) if latch else tuple(round(v) for v in mapped), monitors)
 
-    def plan(self, tip, captured, actual, monitors):
+    def plan(self, tip, captured, actual, monitors, *, drag_origin=None):
         if tuple(monitors) != self.layout:
             self.pause(clear_edges=True)
             self.layout = tuple(monitors)
+        if drag_origin is not None:
+            hand, screen = drag_origin
+            dx, dy = (now - start for now, start in zip(tip, hand))
+            # Do not start a drag from subpixel landmark drift on a held pose.
+            amount = math.hypot(dx, dy)
+            gain = max(0, 1 - .007 / max(amount, 1e-6))
+            left, top, width, height = monitor_bounds(monitors)
+            tip = tuple(low + (pixel - origin) * (high - low) / max(1, length - 1) + delta * gain
+                        for low, high, pixel, origin, length, delta in
+                        zip(self.area[:2], self.area[2:], screen, (left, top), (width, height), (dx, dy)))
         target = self.pixel_target(tip, monitors, latch=True)
         anchor = self.smoothed if actual == self.requested and self.smoothed is not None else actual
         # A delayed or dropped result must not buy more travel in the next update.
@@ -131,6 +141,7 @@ class WindowsDesktop:
     def __init__(self, user32=None):
         self.pointer = None
         self.left_held = False
+        self.drag_origin = None
         self.user32 = user32 if user32 is not None else ctypes.WinDLL("user32", use_last_error=True)
         self.monitor_callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HMONITOR,
                                                   wintypes.HDC, ctypes.POINTER(wintypes.RECT), wintypes.LPARAM)
@@ -187,6 +198,8 @@ class WindowsDesktop:
     def release_left(self):
         if self.left_held and self.mouse_events(((LEFT_UP, 0),)) == 1:
             self.left_held = False
+        if not self.left_held:
+            self.drag_origin = None
         return not self.left_held
 
     def send(self, action, margin, *, captured=None):
@@ -194,11 +207,22 @@ class WindowsDesktop:
             return self.release_left()
         if action.kind == "left_down":
             if not self.left_held:
+                start = self.cursor() if action.value else None
+                if action.value and start is None:
+                    return False
                 self.left_held = self.mouse_events(((LEFT_DOWN, 0),)) == 1
+                if self.left_held and start is not None:
+                    self.drag_origin = (action.value, start)
+                    if self.pointer is not None:
+                        self.pointer.pause(clear_edges=True)
             return self.left_held
-        if self.left_held:
+        dragging = action.kind == "drag_move"
+        if dragging and not (self.left_held and self.drag_origin is not None
+                             and self.pointer is not None and captured is not None):
             return False
-        if action.kind == "move":
+        if self.left_held and not dragging:
+            return False
+        if action.kind in ("move", "drag_move"):
             monitors = self.monitors()
             if self.pointer is not None and captured is not None:
                 before = self.cursor()
@@ -206,7 +230,8 @@ class WindowsDesktop:
                     self.pointer.trace = {"requested": None, "smoothed": None, "actual": before,
                                           "reason": "windows_display_or_cursor_unavailable"}
                     return False
-                point = self.pointer.plan(action.value, captured, before, monitors)
+                point = self.pointer.plan(action.value, captured, before, monitors,
+                                          drag_origin=self.drag_origin if dragging else None)
                 sent = point == before or bool(self.user32.SetCursorPos(*point))
                 actual = self.cursor() if sent and point != before else before
                 reason = ("windows_move_failed" if not sent or actual is None else

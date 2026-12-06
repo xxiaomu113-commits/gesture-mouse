@@ -191,7 +191,8 @@ def infer_click(frame, domain, hands, three=None, three_masks=None):
         if mask is None:
             return [], None, None, "desktop_hold_mask_rejected", detail
         score = np.count_nonzero(mask) / max(1, np.count_nonzero(raw))
-        return [(None, score, mask)], pose, None, "gesture", detail
+        anchor = tuple(float(v) for v in palm / [max(1, mask.width-1), max(1, mask.height-1)])
+        return [(None, score, mask)], pose, anchor, "gesture", detail
     # The existing fist checks retain the palm component and cover all four knuckles.
     mask = domain.guard.refine(raw, points, "fist")
     if mask is not None:
@@ -320,7 +321,7 @@ class DesktopController:
             if armed and observed == LEFT_HOLD_POSE and self.track_continues(track, previous, now):
                 self.track, self.last_time = track, now
                 self.pointer_reason = "left_button_held"
-                return []
+                return [Action("drag_move", tip)] if tip is not None else []
             self.reset()
             self.pointer_reason = "left_button_released"
             return [Action("left_up")]
@@ -346,7 +347,7 @@ class DesktopController:
                 self.holding_left = True
                 self.latched = None
                 self.pointer_reason = "left_button_held"
-                return [Action("left_down")]
+                return [Action("left_down", tip or ())]
             self.pointer_reason = "confirming_three_fingers"
             return []
         transient = self.frozen and not stable and observed in ("peace", "palm", "joined_two")
