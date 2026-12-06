@@ -58,6 +58,25 @@ class HandGuard:
         return None
 
     @staticmethod
+    def folded_index_fist(points, fist_ratio):
+        """Check a folded index whose wrist distance overstates its extension."""
+        wrist = points[0]
+        palm_width = np.linalg.norm(points[5] - points[17])
+        # An exposed thumb is ambiguous here. The desktop thumbs-up check runs first.
+        if palm_width < 8 or np.linalg.norm(points[4] - points[5]) > .60 * palm_width:
+            return False
+        digits = points[5:].reshape(4, 4, 2)
+        wrist_reach = np.linalg.norm(digits[:, 3] - wrist, axis=1) / np.maximum(
+            1, np.linalg.norm(digits[:, 1] - wrist, axis=1))
+        if not (fist_ratio <= wrist_reach[0] < .96 and np.all(wrist_reach[1:] < fist_ratio)):
+            return False
+        proximal, middle, distal = np.diff(digits[0], axis=0)
+        lengths = np.linalg.norm((proximal, middle, distal), axis=1)
+        alignment = np.dot(proximal, distal) / max(1e-6, lengths[0] * lengths[2])
+        arc_ratio = np.linalg.norm(digits[0, 3] - digits[0, 0]) / max(1, lengths.sum())
+        return bool(alignment < -.65 and arc_ratio < .56)
+
+    @staticmethod
     def region(points, size, scale):
         low, high = points.min(0),points.max(0)
         x,y = (low+high)/2
@@ -65,33 +84,45 @@ class HandGuard:
         return (max(0,round(x-margin)),max(0,round(y-margin)),
                 min(size[0],round(x+margin)),min(size[1],round(y+margin)))
 
-    def refine(self, mask, points, pose):
+    def refine(self, mask, points, pose, detail=None):
+        if detail is None:
+            detail = {}
         w,h = mask.size
         x0,y0,x1,y1 = self.region(points, mask.size, 1.35)
+        detail["refine_roi"] = [x0,y0,x1,y1]
         if x1 <= x0 or y1 <= y0:
+            detail["rejection"] = "invalid_roi"
             return None
         binary = np.asarray(mask, dtype=np.uint8)
         n, labels, stats, _ = self.cv2.connectedComponentsWithStats(binary[y0:y1,x0:x1], connectivity=8)
         if n <= 1:
+            detail["rejection"] = "no_foreground_component"
             return None
         palm = np.mean(points[[0,5,9,13,17]],0)
         index = int(np.argmax(stats[1:, self.cv2.CC_STAT_AREA]))+1
         component = labels == index
         area = int(component.sum())
-        if area < 70 or area < .65*np.count_nonzero(binary):
+        raw_area = int(np.count_nonzero(binary))
+        detail.update(raw_area=raw_area, component_area=area)
+        if area < 70 or area < .65 * raw_area:
+            detail["rejection"] = "fragmented_foreground"
             return None
         def covers(point):
             x,y = np.round(point).astype(int) - (x0,y0)
             return (0 <= x < x1-x0 and 0 <= y < y1-y0
                     and bool(component[max(0,y-3):y+4,max(0,x-3):x+4].any()))
         if not covers(palm):
+            detail["rejection"] = "palm_uncovered"
             return None
         required = {"one":(8,), "peace":(8,12), "palm":(4,8,12,16,20), "fist":(6,10,14,18)}
-        if not all(covers(points[i]) for i in required[pose]):
+        missing = [i for i in required[pose] if not covers(points[i])]
+        if missing:
+            detail.update(rejection="landmarks_uncovered", missing_landmarks=missing)
             return None
         if pose == "peace":
             gap = (points[8]+points[12])/2
             if covers(gap):
+                detail["rejection"] = "peace_gap_filled"
                 return None
         result = np.zeros((h,w),dtype=np.uint8)
         result[y0:y1,x0:x1] = component.astype(np.uint8)*255

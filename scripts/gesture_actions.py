@@ -52,8 +52,9 @@ def index_tip(mask, min_aspect, min_up):
 
 
 class Controller:
-    def __init__(self, config):
+    def __init__(self, config, *, manage_pointer=True):
         self.c = config
+        self.manage_pointer = manage_pointer
         self.last_time = None
         self.reset()
 
@@ -119,6 +120,10 @@ class Controller:
         newly_stable = self.stable != label
         self.stable = label
         if label == "one":
+            if not self.manage_pointer:
+                if track is not None:
+                    self.one_seen = now
+                return []
             if self.pointer is not None and math.dist(self.pointer, tip) > self.c["max_tip_jump"]:
                 self.reset()
                 return []

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手势鼠标自测</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #163042; background: #f3f7f7; font: 16px/1.6 "Microsoft YaHei", system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 1; padding: 18px max(24px, calc((100vw - 820px)/2)); background: #fff; border-bottom: 1px solid #ccdedf; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p { margin: 6px 0 10px; }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button { background: #135e5d; color: #fff; font: inherit; border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+  button + button { background: #e7f0f1; color: #163042; }
+  button:focus-visible { outline: 3px solid #a34424; outline-offset: 2px; }
+  output { padding: 3px 8px; font-variant-numeric: tabular-nums; }
+  main { max-width: 820px; margin: 0 auto; padding: 24px; }
+  section { margin-bottom: 18px; padding: 22px; min-height: 152px; border: 1px solid #ccdedf; background: #fff; border-radius: 8px; }
+  section h2 { margin: 0 0 8px; font-size: 18px; }
+</style>
+<header>
+  <h1>手势鼠标自测</h1>
+  <p>移动光标到计数按钮，保持单食指后握拳一次。到中段后让光标停在页面内容上，依次做 V 字、张掌和离镜。</p>
+  <div class="controls">
+    <button id="target">单击计数目标</button>
+    <button id="middle">到页面中段</button>
+    <output id="clicks" aria-live="polite">点击 0 次</output>
+    <output id="wheel">滚动方向：等待</output>
+  </div>
+  <p>F8 停用桌面鼠标，F12 退出预览。</p>
+</header>
+<main id="track" aria-label="滚动位置测试"></main>
+<script>
+  const track = document.getElementById('track');
+  for (let block = 1; block <= 18; block++) {
+    const region = document.createElement('section');
+    const heading = document.createElement('h2');
+    heading.textContent = `滚动位置 ${block} / 18`;
+    region.append(heading);
+    track.append(region);
+  }
+  let clicks = 0;
+  document.getElementById('target').addEventListener('click', () => {
+    document.getElementById('clicks').textContent = `点击 ${++clicks} 次`;
+  });
+  document.getElementById('middle').addEventListener('click', () => {
+    window.scrollTo(0, (document.documentElement.scrollHeight - window.innerHeight) / 2);
+    document.getElementById('wheel').textContent = '滚动方向：等待';
+  });
+  window.addEventListener('wheel', event => {
+    if (event.deltaY) {
+      document.getElementById('wheel').textContent = event.deltaY < 0 ? '滚动方向：向上' : '滚动方向：向下';
+    }
+  }, { passive: true });
+</script>
+</html>

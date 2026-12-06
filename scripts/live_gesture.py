@@ -1,4 +1,4 @@
-"""User-started Windows camera preview, guided checks and restricted mouse demo."""
+"""Windows hand contour preview, guided checks and opt-in desktop input."""
 import argparse
 import ctypes
 from ctypes import wintypes
@@ -19,6 +19,9 @@ import torch
 
 from gesture_actions import Controller, index_tip, screen_point
 from click_diagnostics import CLICK_PLAN, SEGMENT_LIMIT, ClickDiagnostics
+from desktop_gestures import DesktopController, index_geometry, infer_click, one_foreground, one_mask_spills
+from desktop_mouse import DesktopStopKeys, WindowsDesktop
+from desktop_pipeline import DesktopPipeline
 from near_demo import NEAR_PLAN, DemoVideo, judge
 from gesture_model import GestureInstances, LABELS, letterbox
 from predict_gesture import predict
@@ -26,6 +29,7 @@ from stage02_data import ROOT, digest, load, overlay, save
 
 STAGE = ROOT / "artifacts" / "stage05"
 CONFIG = STAGE / "config.json"
+DESKTOP_CONFIG = ROOT / "artifacts" / "model_final" / "recommended_config.json"
 PRIVATE = STAGE / "private"
 PLAN = [
     ("one_near", "one", "move", 2), ("click_near", "one_to_fist", "click", 3),
@@ -69,7 +73,7 @@ def for_display(frame, candidates, tip, mirror):
 
 
 class Runtime:
-    def __init__(self, config):
+    def __init__(self, config, *, desktop=False):
         final = load(ROOT / "artifacts/stage04/final_candidate.json")
         path = ROOT / config["weight"]
         assert digest(path) == config["weight_sha256"] == final["sha256"]
@@ -91,11 +95,14 @@ class Runtime:
             self.guard = HandGuard(asset)
         self.raw_evidence = {}
         self.domain = None
+        self.desktop = desktop
         if config.get("camera_domain"):
             from camera_domain import CameraDomain
             if not self.guard:
                 raise ValueError("Camera-domain segmentation requires the hand guard.")
             self.domain = CameraDomain(config["camera_domain"],self.guard)
+        if desktop and not self.domain:
+            raise ValueError("Desktop gestures require the camera-domain segmentation model.")
 
     @torch.inference_mode()
     def network(self, frame, raw_masks=False):
@@ -122,7 +129,39 @@ class Runtime:
 
     def infer(self, frame):
         if self.domain:
-            candidates, label, tip, state, self.raw_evidence = self.domain.infer(frame,self.c)
+            hands = self.guard.tracked_hands(frame) if self.desktop else None
+            click = infer_click(frame, self.domain, hands) if self.desktop else None
+            if click is not None:
+                candidates, label, tip, state, self.raw_evidence = click
+                return candidates, [], label, tip, state
+            raw = None
+            if hands and len(hands) == 1:
+                points = hands[0][0]
+                if self.guard.gesture(points, self.domain.settings["fist_ratio"]) == "one":
+                    raw = self.domain.segment(frame, points)
+            candidates, label, tip, state, self.raw_evidence = self.domain.infer(
+                frame, self.c, hands=hands, raw=raw, desktop=self.desktop)
+            if hands and len(hands) == 1:
+                self.raw_evidence["index_geometry"] = index_geometry(points)
+            if raw is not None and self.raw_evidence["pose"] == "one" and (
+                    state in ("tip_disagreement", "unstable_tip", "guard_no_agreeing_mask")
+                    or (state == "gesture" and one_mask_spills(candidates[0][2], points))):
+                recovered = one_foreground(frame, self.domain, points, raw)
+                if recovered is None:
+                    alternate = self.domain.segment_upright_index(frame, points)
+                    if alternate is not None:
+                        recovered = one_foreground(frame, self.domain, points, alternate)
+                        self.raw_evidence["upright_index_retry"] = "accepted" if recovered else "mask_rejected"
+                        if recovered:
+                            raw = alternate
+                if recovered is not None:
+                    mask, tip = recovered
+                    label, state = "one", "gesture"
+                    score = np.count_nonzero(mask) / max(1, np.count_nonzero(raw))
+                    self.raw_evidence.update(foreground_recovery=True, score_kind="mask_component_fraction")
+                    return [(None, score, mask)], [], label, tip, state
+                if state == "gesture":
+                    return [], [], None, None, "guard_no_agreeing_mask"
             classifier=self.c["camera_domain"].get("classifier")
             self.raw_evidence["score_kind"] = ("class_softmax" if classifier.get("use_for_decision",True)
                 else "auxiliary_softmax_for_rule_class") if classifier else "mask_component_fraction"
@@ -239,8 +278,9 @@ class MouseSandbox:
 
 class CameraReader:
     """Acquire frames off the UI thread and keep only the newest frame."""
-    def __init__(self, factory):
+    def __init__(self, factory, on_frame=None):
         self.factory = factory
+        self.on_frame = on_frame
         self.queue = Queue(maxsize=1)
         self.stopped = Event()
         self.worker = Thread(target=self.read, daemon=True)
@@ -266,6 +306,9 @@ class CameraReader:
                 capture.release()
 
     def publish(self, item):
+        if self.on_frame is not None:
+            self.on_frame(item)
+            return
         try:
             self.queue.put_nowait(item)
         except Full:
@@ -286,40 +329,66 @@ class CameraReader:
 
 
 class CameraWindow:
-    def __init__(self, window, args, cv2, runtime, approval):
+    def __init__(self, window, args, cv2, runtime, approval, desktop=None):
         self.window, self.args, self.cv2 = window, args, cv2
         self.runtime, self.approval = runtime, approval
-        self.controller = Controller(runtime.c)
+        self.desktop = desktop
+        if desktop:
+            desktop.configure_pointer(runtime.c)
+        self.controller = DesktopController(runtime.c) if desktop else Controller(runtime.c)
         self.camera = self.session = self.sandbox = None
+        self.pipeline = None
+        self.analysis_id = 0
+        self.armed_since = float("inf")
         self.armed = False
         self.index = -1
         self.paused = False
-        self.plan = NEAR_PLAN if args.near_demo else CLICK_PLAN if args.click_check else SHORT_PLAN if args.short else PLAN
+        self.plan = [] if desktop else NEAR_PLAN if args.near_demo else CLICK_PLAN if args.click_check else SHORT_PLAN if args.short else PLAN
         self.click_archive = None
         self.demo_phase = "preview"
         self.demo_results = {"preview":[],"real":[]}
         self.demo_frames = []
         self.video = None
         self.tick_timer = None
+        self.key_timer = None
         self.key_state = {}
-        self.status = tk.StringVar(value="Camera unopened | Preview and action logs only")
+        inactive = "Mouse disabled" if desktop else "Preview and action logs only"
+        self.status = tk.StringVar(value=f"Camera unopened | {inactive}")
         self.instructions = tk.StringVar(value="Click Start camera to consent and begin.")
-        window.title("Hand contour and gesture preview")
+        window.title("Hand gestures — Windows desktop" if desktop else "Hand contour and gesture preview")
         window.geometry("+50+50")
         ttk.Label(window, textvariable=self.status).pack()
         ttk.Label(window, textvariable=self.instructions).pack()
-        self.canvas = ttk.Label(window)
-        self.canvas.pack()
+        if desktop:
+            panels = ttk.Frame(window)
+            panels.pack()
+            ttk.Label(panels, text="Live camera").grid(row=0, column=0)
+            ttk.Label(panels, text="Analyzed frame and hand outline").grid(row=0, column=1)
+            self.canvas = ttk.Label(panels)
+            self.canvas.grid(row=1, column=0)
+            self.outline = ttk.Label(panels)
+            self.outline.grid(row=1, column=1)
+        else:
+            self.canvas = ttk.Label(window)
+            self.canvas.pack()
         buttons = ttk.Frame(window)
         buttons.pack()
-        for caption, fn in [("Start camera", self.start), ("Next segment (F9)", self.advance),
-                            ("Pause / resume (F8)", self.pause), ("Enable real mouse", self.enable),
-                            ("Exit (F12)", self.close)]:
+        choices = [("Start camera", self.start)]
+        if desktop:
+            choices.extend([("Enable desktop mouse", self.enable), ("Disable mouse (F8)", self.pause)])
+        else:
+            choices.extend([("Next segment (F9)", self.advance), ("Pause / resume (F8)", self.pause),
+                            ("Enable real mouse", self.enable)])
+        choices.append(("Exit (F12)", self.close))
+        for caption, fn in choices:
             button = ttk.Button(buttons, text=caption, command=fn)
             if args.click_check and fn == self.enable:
                 button.state(["disabled"])
             button.pack(side="left")
         window.protocol("WM_DELETE_WINDOW", self.close)
+        self.desktop_keys = DesktopStopKeys(desktop.stop_keys) if desktop else None
+        if self.desktop_keys:
+            self.key_timer = window.after(10, self.check_desktop_keys)
 
     def log(self, kind, **kwargs):
         if self.session:
@@ -329,7 +398,10 @@ class CameraWindow:
     def start(self):
         if self.camera is not None or self.session is not None:
             return
-        self.camera = CameraReader(lambda: self.cv2.VideoCapture(self.runtime.c["camera"], self.cv2.CAP_DSHOW))
+        if self.desktop:
+            self.pipeline = DesktopPipeline(self.runtime, self.cv2)
+        self.camera = CameraReader(lambda: self.cv2.VideoCapture(self.runtime.c["camera"], self.cv2.CAP_DSHOW),
+                                   on_frame=self.pipeline.push if self.pipeline else None)
         self.directory = PRIVATE / "sessions" / (datetime.now().strftime("%Y%m%dT%H%M%S") + "_" + uuid4().hex[:8])
         self.directory.mkdir(parents=True)
         self.session = (self.directory / "events.jsonl").open("x", encoding="utf-8")
@@ -340,13 +412,20 @@ class CameraWindow:
         self.last_frame = self.t0
         self.frame_id = 0
         self.snapshots = {}
-        self.log("session", mode=self.args.mode, source="camera", config_hash=digest(self.args.config),
+        hashes = source_hashes()
+        if self.desktop:
+            for name in ("desktop_mouse.py", "desktop_gestures.py", "desktop_pipeline.py"):
+                hashes[name] = digest(Path(__file__).with_name(name))
+        self.log("session", mode="desktop" if self.desktop else self.args.mode,
+                 source="camera", config_hash=digest(self.args.config),
                  plan=self.plan, click_check=self.args.click_check, near_demo=self.args.near_demo,
                  weight_sha256=self.runtime.c["weight_sha256"], camera_domain=self.runtime.c.get("camera_domain"),
                  consent="Start camera button",
-                 code_hashes=source_hashes(),
+                 code_hashes=hashes,
                  begun_at=datetime.now().astimezone().isoformat())
-        if self.args.resume_near:
+        if self.desktop:
+            self.instructions.set("Click Enable desktop mouse, then switch to your browser. F8 disables; F12 exits.")
+        elif self.args.resume_near:
             rows=resume_near(self.args.resume_near)
             self.demo_results["preview"].extend(rows)
             self.log("near_resume",source_session=self.args.resume_near,passed_segments=rows)
@@ -356,7 +435,7 @@ class CameraWindow:
         self.tick()
 
     def advance(self):
-        if self.camera is None:
+        if self.desktop or self.camera is None:
             return
         if self.args.near_demo and self.demo_phase=="ready":
             return
@@ -404,6 +483,19 @@ class CameraWindow:
         self.instructions.set(f"{name} | {detail} | wait at least {duration}s, then Next segment")
 
     def enable(self):
+        if self.desktop:
+            if self.camera is None or perf_counter() - self.last_frame > self.runtime.c["max_gap_seconds"]:
+                self.instructions.set("Start the camera and wait for a live preview first.")
+                return
+            if not self.frame_id or self.desktop_keys.blocked():
+                return
+            self.controller.reset()
+            self.desktop.pointer.pause(clear_edges=True)
+            self.armed_since = perf_counter()
+            self.armed, self.paused = True, False
+            self.log("armed", t=perf_counter()-self.t0, scope="windows_desktop")
+            self.instructions.set("Desktop mouse enabled. Switch to your browser. F8 disables; F12 exits.")
+            return
         if self.args.near_demo:
             if self.demo_phase!="ready" or len(self.demo_results["preview"])!=len(self.plan) or not all(
                     row["passed"] for row in self.demo_results["preview"]):
@@ -447,13 +539,32 @@ class CameraWindow:
         self.log("armed", t=perf_counter()-self.t0)
 
     def pause(self):
-        self.paused = not self.paused
+        self.paused = True if self.desktop else not self.paused
         self.armed = False
         self.controller.reset()
+        if self.desktop:
+            self.desktop.pointer.pause(clear_edges=True)
+            self.instructions.set("Desktop mouse disabled. Click Enable desktop mouse to resume; F12 exits.")
         if self.session:
             self.log("pause", paused=self.paused, t=perf_counter()-self.t0)
 
+    def apply_desktop_keys(self):
+        if self.desktop_keys.exit_requested.is_set():
+            self.close(reason="f12")
+            return False
+        if self.desktop_keys.pause_requested.is_set():
+            self.pause()
+            self.desktop_keys.pause_requested.clear()
+        return True
+
+    def check_desktop_keys(self):
+        self.key_timer = None
+        if self.apply_desktop_keys():
+            self.key_timer = self.window.after(10, self.check_desktop_keys)
+
     def tick(self):
+        if self.desktop:
+            return self.desktop_tick()
         self.tick_timer = None
         if self.camera is None:
             return
@@ -488,9 +599,9 @@ class CameraWindow:
             image, candidates, tip = for_display(native, native_candidates, tip, self.runtime.c["mirror"])
             now = perf_counter()
             fresh = now - begin <= self.runtime.c["max_gap_seconds"]
-            # Input requires a current frame and focus on the dedicated test window.
             urgent = bool(u.GetAsyncKeyState(0x77) & 0x8000 or u.GetAsyncKeyState(0x7B) & 0x8000)
-            safe_input = self.armed and self.sandbox and self.sandbox.focused() and not urgent
+            target = self.sandbox
+            safe_input = self.armed and target and target.focused() and not urgent
             if self.armed and not safe_input:
                 self.armed = False
                 self.controller.reset()
@@ -502,10 +613,11 @@ class CameraWindow:
                     track=self.runtime.raw_evidence.get("track"), state=state)
             emitted = []
             for action in actions:
-                sent = bool(safe_input and self.sandbox.send(action, self.runtime.c["edge_margin"]))
+                sent = bool(safe_input and target.send(action, self.runtime.c["edge_margin"]))
                 emitted.append({"kind": action.kind, "value": action.value, "sent": sent})
                 if self.armed and not sent:
                     self.armed = False
+                    safe_input = False
                     self.controller.reset()
             visual = image
             for _, _, mask in candidates:
@@ -584,15 +696,118 @@ class CameraWindow:
             raise
         self.tick_timer = self.window.after(1, self.tick)
 
+    def desktop_tick(self):
+        self.tick_timer = None
+        if self.pipeline is None or not self.apply_desktop_keys():
+            return
+        preview, result, failure = self.pipeline.snapshot()
+        if failure:
+            self.log("camera_or_inference_failure", error=failure)
+            self.close(reason=failure)
+            return
+        gap = self.runtime.c["max_gap_seconds"]
+        if preview is not None:
+            self.last_frame = preview.captured
+        if perf_counter() - self.last_frame > gap:
+            self.armed = False
+            self.controller.reset()
+            self.desktop.pointer.pause(clear_edges=True)
+            self.status.set("Waiting for a fresh camera frame | Disarmed")
+        if result is not None and result.id > self.analysis_id:
+            self.analysis_id = result.id
+            self.process_desktop_result(result, gap)
+        if preview is not None and preview.id > self.frame_id:
+            self.frame_id = preview.id
+            self.photo = ImageTk.PhotoImage(preview.image)
+            self.canvas.configure(image=self.photo)
+        self.tick_timer = self.window.after(5, self.desktop_tick)
+
+    def process_desktop_result(self, result, gap):
+        now = perf_counter()
+        fresh = now - result.captured <= gap
+        actions = []
+        reason = "disabled" if not self.armed else "waiting_for_new_frame"
+        if not fresh or self.desktop_keys.blocked() or self.paused:
+            self.controller.reset()
+            reason = "stale_analysis" if not fresh else "paused"
+        elif not self.armed or result.captured >= self.armed_since:
+            label = result.label if result.state == "gesture" else None
+            actions = self.controller.step(result.captured - self.t0, label, result.tip,
+                state=result.state, track=result.detail.get("track"), armed=self.armed,
+                geometry=result.detail.get("index_geometry"))
+            reason = self.controller.pointer_reason if self.armed else "disabled"
+        emitted = []
+        pointer_trace = {}
+        if not any(action.kind == "move" for action in actions):
+            self.desktop.pointer.pause()
+        for action in actions:
+            if not self.armed or self.desktop_keys.blocked():
+                reason = "paused" if self.armed else "disabled"
+                break
+            if perf_counter() - result.captured > gap:
+                reason = "stale_analysis"
+                break
+            sent = self.desktop.send(action, self.runtime.c["edge_margin"], captured=result.captured)
+            if action.kind == "move":
+                pointer_trace = self.desktop.pointer.trace
+                reason = pointer_trace["reason"]
+                position = pointer_trace["actual"]
+                if sent:
+                    self.controller.delivered_move(action.value, position)
+                # A held, already confirmed cursor needs no additional system call or action log.
+                if reason == "steady":
+                    continue
+            else:
+                position = self.desktop.cursor() if sent else None
+            emitted.append({"kind": action.kind, "value": action.value, "sent": sent, "screen": position})
+            if not sent:
+                self.armed = False
+                self.controller.reset()
+                self.desktop.pointer.pause(clear_edges=True)
+                break
+        if emitted:
+            self.log("actions", id=result.id, t=result.captured-self.t0, label=result.label,
+                     track=result.detail.get("track"), geometry=result.detail.get("index_geometry"), actions=emitted)
+        if getattr(self.args, "pointer_trace", False):
+            captured_tip = ((1-result.tip[0], result.tip[1]) if result.tip is not None and self.runtime.c["mirror"]
+                            else result.tip)
+            self.log("pointer", id=result.id, t=result.captured-self.t0, label=result.label, state=result.state,
+                     raw_tip=captured_tip, palm=result.detail.get("track"), screen=self.desktop.cursor(),
+                     index_geometry=result.detail.get("index_geometry"), grip_confirmed=self.controller.grip_confirmed,
+                     aim_locked=self.controller.frozen,
+                     locked_screen=self.controller.screen if self.controller.frozen else None,
+                     recognition={key: result.detail[key] for key in
+                                  ("landmark_hands", "pose", "roi", "landmarks_outside_frame", "mask_check",
+                                   "folded_index_fist", "wider_fist_mask", "foreground_recovery",
+                                   "upright_index_retry") if key in result.detail},
+                     pointer={**pointer_trace, "reason": reason}, actions=emitted)
+        self.outline_photo = ImageTk.PhotoImage(result.image)
+        self.outline.configure(image=self.outline_photo)
+        mode = "PAUSED" if self.paused else "DESKTOP MOUSE ON" if self.armed else "PREVIEW"
+        message = reason.replace("_", " ")
+        action_text = ",".join(a["kind"] for a in emitted) or (message if self.armed or self.paused else "disabled")
+        if pointer_trace and reason not in ("tracking", "steady"):
+            action_text += f" ({message})"
+        state = (result.label or result.state) if fresh else "stale analysis"
+        self.status.set(f"{mode} | frame {result.id} | {state} | {action_text} | {(now-result.captured)*1000:.1f} ms")
+
     def close(self, end_segment=True, reason="stopped_early"):
         self.armed = False
         self.controller.reset()
+        if self.key_timer is not None:
+            self.window.after_cancel(self.key_timer)
+            self.key_timer = None
+        if self.desktop_keys:
+            self.desktop_keys.close()
         if self.tick_timer is not None:
             self.window.after_cancel(self.tick_timer)
             self.tick_timer = None
         if self.camera is not None:
             self.camera.close()
             self.camera = None
+        if self.pipeline is not None:
+            self.pipeline.close()
+            self.pipeline = None
         if self.session is not None:
             if self.video is not None:
                 import shutil
@@ -668,14 +883,21 @@ def resume_near(session):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("debug", "verify", "real"), default="debug")
+    parser.add_argument("--desktop", action="store_true", help="Continuous Windows desktop mouse with explicit enable.")
+    parser.add_argument("--pointer-trace", action="store_true", help="Write desktop per-frame pointer diagnostics locally.")
     parser.add_argument("--snapshots", action="store_true")
     parser.add_argument("--short", action="store_true", help="Short debug-only diagnostic sequence.")
     parser.add_argument("--click-check", action="store_true", help="Read-only close-range click verification and lossless diagnostic recording.")
     parser.add_argument("--near-demo", action="store_true", help="Common-distance checks and gated sandbox recording.")
     parser.add_argument("--resume-near", help="Carry forward passing read-only segments from a sealed timed-out session.")
     parser.add_argument("--ui-check", action="store_true", help="Build UI and exit without opening the camera.")
-    parser.add_argument("--config", type=Path, default=CONFIG, help="Read-only alternate deployment config.")
+    parser.add_argument("--config", type=Path, help="Deployment config. Desktop defaults to the final recommendation.")
     args = parser.parse_args()
+    if args.pointer_trace and not args.desktop:
+        parser.error("--pointer-trace requires --desktop")
+    if args.desktop and (args.mode != "debug" or args.short or args.snapshots or args.click_check or args.near_demo or args.resume_near):
+        parser.error("--desktop is a continuous mode and cannot be combined with guided checks or sandbox mode")
+    args.config = args.config or (DESKTOP_CONFIG if args.desktop else CONFIG)
     if args.short and args.mode != "debug":
         parser.error("--short is for debug only")
     if args.click_check and (args.mode != "debug" or args.short or args.snapshots):
@@ -686,15 +908,19 @@ def main():
         if not args.near_demo:
             parser.error("--resume-near requires --near-demo")
         resume_near(args.resume_near)
+    if args.config.resolve()!=CONFIG.resolve() and (args.mode!="debug" or args.near_demo or args.resume_near):
+        parser.error("Alternate configs are available for debug preview and desktop mode")
+    desktop = WindowsDesktop() if args.desktop else None
+    if desktop:
+        desktop.configure_dpi()
     import cv2
 
-    if args.config.resolve()!=CONFIG.resolve() and (args.mode!="debug" or args.near_demo or args.resume_near):
-        parser.error("Alternate configs are read-only debug only")
     config = load(args.config)
     window = tk.Tk()
-    CameraWindow(window, args, cv2, Runtime(config), args.mode == "real" and approved())
+    app = CameraWindow(window, args, cv2, Runtime(config, desktop=args.desktop),
+                       args.mode == "real" and approved(), desktop)
     if args.ui_check:
-        window.after(250, window.destroy)
+        window.after(250, app.close)
     window.mainloop()
     if args.ui_check:
         print("CUDA model and preview UI initialized; Camera unopened.")

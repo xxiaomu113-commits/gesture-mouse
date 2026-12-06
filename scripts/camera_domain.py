@@ -30,8 +30,8 @@ class CameraDomain:
             self.classifier.load_state_dict(torch.load(weights,map_location="cuda",weights_only=True))
 
     @torch.inference_mode()
-    def segment(self,frame,points):
-        crop=self.guard.region(points,frame.size,self.settings["roi_scale"])
+    def segment(self,frame,points,*,scale=None):
+        crop=self.guard.region(points,frame.size,self.settings["roi_scale"] if scale is None else scale)
         x0,y0,x1,y1=crop
         roi,box=letterbox(frame.crop(crop),self.size)
         q=self.model(image_tensor(roi)[None].cuda())[0,0].sigmoid().cpu().numpy()
@@ -42,7 +42,33 @@ class CameraDomain:
         return binary
 
     @torch.inference_mode()
-    def infer(self,frame,tip_config,*,hands=None,raw=None):
+    def segment_upright_index(self, frame, points):
+        """Put an oblique index upright in the segmentation crop and undo the transform."""
+        direction = points[8] - points[5]
+        angle = float(np.degrees(np.arctan2(direction[0], -direction[1])))
+        # Skip the retry if the hand itself is clipped or already roughly upright.
+        if not 25 <= abs(angle) <= 75 or not np.all((points >= 2) & (points < np.array(frame.size)-2)):
+            return None
+        cv2 = self.guard.cv2
+        rotation = cv2.getRotationMatrix2D((0, 0), angle, 1)
+        mapped = cv2.transform(points[None], rotation)[0]
+        low, high = mapped.min(axis=0), mapped.max(axis=0)
+        # Give the rotated wrist extra context when the original crop is near an edge.
+        width = float(max(high - low)) * 2.1
+        if width <= 1:
+            return None
+        scale = self.size / width
+        transform = rotation * scale
+        transform[:,2] += self.size / 2 - (low + high) * scale / 2
+        roi = cv2.warpAffine(np.asarray(frame), transform, (self.size, self.size),
+                             flags=cv2.INTER_LINEAR, borderValue=(114,114,114))
+        probability = self.model(image_tensor(Image.fromarray(roi))[None].cuda())[0,0].sigmoid().cpu().numpy()
+        score = cv2.warpAffine(probability, transform, frame.size,
+                               flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+        return Image.fromarray((score >= self.settings["mask_threshold"]).astype(np.uint8) * 255)
+
+    @torch.inference_mode()
+    def infer(self,frame,tip_config,*,hands=None,raw=None,desktop=False):
         hands=self.guard.tracked_hands(frame) if hands is None else hands
         detail={"landmark_hands":len(hands),"pose":None}
         if len(hands)!=1:
@@ -52,7 +78,16 @@ class CameraDomain:
         span=np.linalg.norm(points[0]-points[9])
         if span>=8:
             detail["track"]=[float(center[0]),float(center[1]),float(span),side]
-        pose=self.guard.gesture(points,self.settings["fist_ratio"])
+        ratio = self.settings["fist_ratio"]
+        pose=self.guard.gesture(points,ratio)
+        folded_index = desktop and pose is None and self.guard.folded_index_fist(points, ratio)
+        if folded_index:
+            pose = "fist"
+            detail["folded_index_fist"] = True
+        if desktop:
+            detail["roi"] = self.guard.region(points, frame.size, self.settings["roi_scale"])
+            detail["landmarks_outside_frame"] = np.flatnonzero(
+                ~np.all((points >= 0) & (points < frame.size), axis=1)).tolist()
         confidence=None
         if self.classifier is not None:
             from final_pose import POSES,features
@@ -69,7 +104,21 @@ class CameraDomain:
         if not pose:
             return [],None,None,"guard_ambiguous_pose",detail
         raw=self.segment(frame,points) if raw is None else raw
-        kept=self.guard.refine(raw,points,pose)
+        mask_check = {}
+        kept=self.guard.refine(raw,points,pose,mask_check if desktop else None)
+        if desktop:
+            detail["mask_check"] = mask_check
+        # At some scales the tighter crop leaves a low-confidence hole in a fist.
+        # Retest the same pixels with more context, retaining the mask threshold
+        # and all knuckle/palm checks. Do not combine two fallback decisions.
+        if desktop and pose == "fist" and kept is None and not folded_index:
+            wider_scale = self.settings["roi_scale"] * (1.8 / 1.55)
+            alternate = self.segment(frame, points, scale=wider_scale)
+            retry_check = {"roi": self.guard.region(points, frame.size, wider_scale)}
+            kept = self.guard.refine(alternate, points, pose, retry_check)
+            detail["wider_fist_mask"] = retry_check
+            if kept is not None:
+                raw = alternate
         if kept is None:
             return [],None,None,"guard_no_agreeing_mask",detail
         tip=None
