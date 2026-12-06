@@ -31,6 +31,7 @@ STAGE = ROOT / "artifacts" / "stage05"
 CONFIG = STAGE / "config.json"
 DESKTOP_CONFIG = ROOT / "artifacts" / "model_final" / "recommended_config.json"
 PRIVATE = STAGE / "private"
+DESKTOP_ENABLE_WAIT = 3.0
 PLAN = [
     ("one_near", "one", "move", 2), ("click_near", "one_to_fist", "click", 3),
     ("peace_near", "peace", "scroll_up", 2), ("palm_near", "palm", "scroll_down", 2),
@@ -346,6 +347,7 @@ class CameraWindow:
         self.pipeline = None
         self.analysis_id = 0
         self.armed_since = float("inf")
+        self.desktop_enable_until = None
         self.armed = False
         self.index = -1
         self.paused = False
@@ -365,6 +367,9 @@ class CameraWindow:
         window.geometry("+50+50")
         ttk.Label(window, textvariable=self.status).pack()
         ttk.Label(window, textvariable=self.instructions).pack()
+        buttons = ttk.Frame(window)
+        if desktop:
+            buttons.pack()
         if desktop:
             panels = ttk.Frame(window)
             panels.pack()
@@ -377,8 +382,8 @@ class CameraWindow:
         else:
             self.canvas = ttk.Label(window)
             self.canvas.pack()
-        buttons = ttk.Frame(window)
-        buttons.pack()
+        if not desktop:
+            buttons.pack()
         choices = [("Start camera", self.start)]
         if desktop:
             choices.extend([("Enable desktop mouse", self.enable), ("Disable mouse (F8)", self.pause)])
@@ -431,7 +436,7 @@ class CameraWindow:
                  code_hashes=hashes,
                  begun_at=datetime.now().astimezone().isoformat())
         if self.desktop:
-            self.instructions.set("Click Enable desktop mouse, then switch to your browser. F8 disables; F12 exits.")
+            self.instructions.set("Preview only. Click Enable desktop mouse to control Windows. F8 disables; F12 exits.")
         elif self.args.resume_near:
             rows=resume_near(self.args.resume_near)
             self.demo_results["preview"].extend(rows)
@@ -491,19 +496,23 @@ class CameraWindow:
 
     def enable(self):
         if self.desktop:
-            if self.armed or self.desktop.left_held:
+            if self.armed:
                 return
-            if self.camera is None or perf_counter() - self.last_frame > self.runtime.c["max_gap_seconds"]:
-                self.instructions.set("Start the camera and wait for a live preview first.")
+            if self.camera is None:
+                self.instructions.set("Click Start camera, then Enable desktop mouse.")
                 return
-            if not self.frame_id or self.desktop_keys.blocked():
+            now = perf_counter()
+            if self.desktop.left_held or self.desktop_keys.blocked():
+                reason = "release_pending" if self.desktop.left_held else "stop_key_active"
+                self.log("enable_blocked", t=now-self.t0, reason=reason)
+                self.instructions.set("Mouse input is stopped. Release the stop key or wait for left-button release, then enable again.")
                 return
-            self.controller.reset()
-            self.desktop.pointer.pause(clear_edges=True)
-            self.armed_since = perf_counter()
-            self.armed, self.paused = True, False
-            self.log("armed", t=perf_counter()-self.t0, scope="windows_desktop")
-            self.instructions.set("Desktop mouse enabled. Switch to your browser. F8 disables; F12 exits.")
+            if self.frame_id and now - self.last_frame <= self.runtime.c["max_gap_seconds"]:
+                self.arm_desktop(now)
+            else:
+                self.desktop_enable_until = now + DESKTOP_ENABLE_WAIT
+                self.log("enable_waiting_for_camera", t=now-self.t0)
+                self.instructions.set("Enable requested. Waiting for a fresh camera frame. F8 cancels.")
             return
         if self.args.near_demo:
             if self.demo_phase!="ready" or len(self.demo_results["preview"])!=len(self.plan) or not all(
@@ -547,7 +556,17 @@ class CameraWindow:
         self.armed, self.paused = True, False
         self.log("armed", t=perf_counter()-self.t0)
 
+    def arm_desktop(self, now):
+        self.desktop_enable_until = None
+        self.controller.reset()
+        self.desktop.pointer.pause(clear_edges=True)
+        self.armed_since = now
+        self.armed, self.paused = True, False
+        self.log("armed", t=now-self.t0, scope="windows_desktop")
+        self.instructions.set("Desktop mouse enabled. Move with one index finger. F8 disables; F12 exits.")
+
     def pause(self):
+        self.desktop_enable_until = None
         self.paused = True if self.desktop else not self.paused
         self.armed = False
         self.controller.reset()
@@ -730,7 +749,18 @@ class CameraWindow:
         if preview is not None:
             self.last_frame = preview.captured
         now = perf_counter()
+        if self.desktop_enable_until is not None:
+            if now > self.desktop_enable_until:
+                self.desktop_enable_until = None
+                self.log("enable_expired", t=now-self.t0)
+                self.instructions.set("Mouse still disabled. Click Enable desktop mouse when the preview is live.")
+            elif (preview is not None and now - preview.captured <= gap
+                  and not self.desktop.left_held and not self.desktop_keys.blocked()):
+                self.arm_desktop(now)
         if now - self.last_frame > gap:
+            if self.armed:
+                self.log("desktop_disarmed", t=now-self.t0, reason="camera_timeout")
+                self.instructions.set("Camera paused. Mouse disabled. Enable again once the preview is live.")
             self.armed = False
             self.controller.reset()
             self.release_desktop_left("camera_timeout")
@@ -767,7 +797,7 @@ class CameraWindow:
             reason = self.controller.pointer_reason if self.armed else "disabled"
         emitted = []
         pointer_trace = {}
-        if not any(action.kind == "move" for action in actions):
+        if not any(action.kind in ("move", "drag_move") for action in actions):
             self.desktop.pointer.pause()
         for action in actions:
             # Releases bypass the arming, stop-key, and frame-age checks.
@@ -782,21 +812,27 @@ class CameraWindow:
                 self.release_desktop_left(reason)
                 break
             sent = self.desktop.send(action, self.runtime.c["edge_margin"], captured=result.captured)
-            if action.kind == "move":
+            if action.kind in ("move", "drag_move"):
                 pointer_trace = self.desktop.pointer.trace
                 reason = pointer_trace["reason"]
                 position = pointer_trace["actual"]
-                if sent:
+                if sent and action.kind == "move":
                     self.controller.delivered_move(action.value, position)
                 # A held, already confirmed cursor needs no additional system call or action log.
                 if reason == "steady":
                     continue
             else:
                 position = self.desktop.cursor() if sent else None
+                if not sent:
+                    reason = f"windows_{action.kind}_failed"
             emitted.append({"kind": action.kind, "value": action.value, "sent": sent, "screen": position})
             if not sent:
                 self.armed = False
+                self.log("desktop_disarmed", t=perf_counter()-self.t0, reason=reason, action=action.kind)
+                self.instructions.set("Windows did not accept the mouse action. Desktop mouse disabled. Click Enable to retry.")
                 self.controller.reset()
+                if action.kind == "drag_move":
+                    self.release_desktop_left(reason)
                 self.desktop.pointer.pause(clear_edges=True)
                 break
         if emitted:
@@ -817,18 +853,26 @@ class CameraWindow:
                      pointer={**pointer_trace, "reason": reason}, actions=emitted)
         self.outline_photo = ImageTk.PhotoImage(result.image)
         self.outline.configure(image=self.outline_photo)
-        mode = "PAUSED" if self.paused else "DESKTOP MOUSE ON" if self.armed else "PREVIEW"
+        mode = ("DESKTOP MOUSE ON" if self.armed else
+                "ENABLE PENDING" if self.desktop_enable_until is not None else
+                "PAUSED" if self.paused else "PREVIEW ONLY")
         message = reason.replace("_", " ")
         action_text = ",".join(a["kind"] for a in emitted) or (message if self.armed or self.paused else "disabled")
         if pointer_trace and reason not in ("tracking", "steady"):
             action_text += f" ({message})"
         if self.desktop.left_held:
-            action_text = "Left button held" if self.armed else "Left button release pending"
+            if not self.armed:
+                action_text = "Left button release pending"
+            elif any(a["kind"] == "drag_move" for a in emitted):
+                action_text = "Dragging | Left button held"
+            else:
+                action_text = "Left button held | Move your hand to drag"
         state = (result.label or result.state) if fresh else "stale analysis"
         self.status.set(f"{mode} | frame {result.id} | {state} | {action_text} | {(now-result.captured)*1000:.1f} ms")
 
     def close(self, end_segment=True, reason="stopped_early"):
         self.armed = False
+        self.desktop_enable_until = None
         if self.desktop:
             for _ in range(3):
                 if self.release_desktop_left(reason):

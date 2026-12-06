@@ -4,7 +4,7 @@
 
 [下载 Windows 运行包（v1.1.0）](https://github.com/xxiaomu113-commits/gesture-mouse/releases/download/v1.1.0/gesture-mouse-windows.zip) · [发布页](https://github.com/xxiaomu113-commits/gesture-mouse/releases/tag/v1.1.0)
 
-三指按住左键需要 v1.1.0 或更新版本。解压后使用该目录下的启动脚本。
+三指按住左键、拖拽和框选需要 v1.1.0 或更新版本。解压后使用该目录下的启动脚本。
 
 需要 Windows x64、摄像头、Python 3.11 x64，以及支持 PyTorch CUDA 12.4 的 NVIDIA 显卡和驱动。运行包包含项目训练的三个权重。首次启动需要联网安装 Python 依赖并下载 Google Hand Landmarker 模型。
 
@@ -63,7 +63,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Desktop.ps1
 | 4 | `palm` 五指张开 | 限频向下滚动 |
 | 桌面规则 | `thumbs_up` 竖起拇指，其余四指收拢 | 在当前光标处左键双击一次 |
 | 桌面规则 | `joined_two` 食指和中指伸直并拢，其余手指收拢 | 在当前光标处右键单击一次 |
-| 桌面规则 | `spread_three` 食指、中指和无名指伸直并分开，拇指和小指收拢 | 在当前光标处按住左键，解除手势后抬起 |
+| 桌面规则 | `spread_three` 食指、中指和无名指伸直并分开，拇指和小指收拢 | 在当前光标处按住左键，保持三指移动手可拖拽或框选，解除后松开 |
 | 0 / 拒识 | 无手、多手冲突、非目标姿势或低质量结果 | 停止拟动作 |
 
 ## Windows 桌面模式
@@ -74,11 +74,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Desktop.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start_stage05.ps1 --desktop
 ```
 
+使用窗口顶部的 **Start camera** 和 **Enable desktop mouse**。状态为 **DESKTOP MOUSE ON** 时，单食指才控制光标。摄像头预热时点启用，程序会短时等待新帧；F8 可以取消等待或停用鼠标。
+
 在浏览器打开 [`examples/desktop-test.html`](examples/desktop-test.html)，点「到页面中段」。预览窗口点 **Start camera**，画面出现后点 **Enable desktop mouse**，再切回浏览器。模式会连续响应手势，光标范围覆盖 Windows 显示器布局。将光标停到页面的计数按钮上，从单食指直接转握拳，计数应加一。将光标放到页面内容上，V 字向上滚，张掌向下滚，手离镜后停止发送。
 
 用单食指先把光标移到按钮上，再竖拇指或并拢双指。收拢食指转为竖拇指时，左键双击使用最后确认的瞄准位置。单独竖拇指时在当前光标处双击。并拢双指应打开浏览器右键菜单。持续保持只触发一次。稳定切到另一种明确姿势或让手完全离镜一小段时间后，才能再次触发。同一姿势的短暂识别抖动不会恢复点击资格。桌面规则手势沿用分割模型输出的像素轮廓。
 
-三指手势稳定后，状态行显示 **Left button held**。程序在当前光标位置按下一次，持有期间暂停其它鼠标动作。解除手势、跟踪丢失、推理超时、断流、停用或退出时会抬起左键。后续姿势从新的确认窗口开始判断。模拟测试的逐帧事件与释放路径保存在本机 `artifacts/stage05/private/desktop_left_hold/`。
+拖拽时，先用单食指把光标移到目标上，再切换成三指。显示 **Left button held** 后保持三指姿势并移动整只手，光标从按下处随手移动。解除手势可放下，离镜、断流、F8 停用和退出也会松开左键。框选多个文件时，从文件列表的空白处开始同样的操作。模拟测试的轨迹和释放记录保存在本机 `artifacts/stage05/private/desktop_drag/`。
 
 如需复查三指识别，在工作区运行下列命令并点击 **开始只读诊断**。界面每三秒提示从三指切换到 V 字、再到张掌，结束后自动保存到 `artifacts/stage05/private/three_pose_diagnostic/sessions/`。整个流程只记录画面，鼠标发送次数为零。
 
