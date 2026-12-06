@@ -104,25 +104,48 @@ class HandGuard:
         area = int(component.sum())
         raw_area = int(np.count_nonzero(binary))
         detail.update(raw_area=raw_area, component_area=area)
-        if area < 70 or area < .65 * raw_area:
-            detail["rejection"] = "fragmented_foreground"
-            return None
         def covers(point):
             x,y = np.round(point).astype(int) - (x0,y0)
             return (0 <= x < x1-x0 and 0 <= y < y1-y0
                     and bool(component[max(0,y-3):y+4,max(0,x-3):x+4].any()))
+        if pose == "spread_three":
+            detail["tip_coverage"] = {name: covers(points[i]) for name, i in
+                                      (("index", 8), ("middle", 12), ("ring", 16))}
+            gaps = detail["gap_coverage"] = {}
+            for name, a, b in (("index_middle", 8, 12), ("middle_ring", 12, 16)):
+                # A 7x7 neighborhood touching either finger does not fill the gap.
+                # Check the central part of the line across the actual finger separation.
+                first, last = points[a], points[b]
+                sample = first + np.linspace(.36, .64, num=9)[:, None] * (last - first)
+                xy = np.unique(np.round(sample).astype(int) - [x0, y0], axis=0)
+                center = np.round((first + last) / 2).astype(int) - [x0, y0]
+                background = sum(0 <= x < x1-x0 and 0 <= y < y1-y0 and not component[y, x] for x, y in xy)
+                x, y = center
+                gaps[name] = {"nearby_foreground": covers((first + last)/2), "center_foreground": bool(
+                    0 <= x < x1-x0 and 0 <= y < y1-y0 and component[y, x]),
+                    "background_pixels": int(background), "sample_pixels": len(xy),
+                    "filled": not bool(background >= 2 and 2 * background >= len(xy))}
+        if area < 70 or area < .65 * raw_area:
+            detail["rejection"] = "fragmented_foreground"
+            return None
         if not covers(palm):
             detail["rejection"] = "palm_uncovered"
             return None
-        required = {"one":(8,), "peace":(8,12), "palm":(4,8,12,16,20), "fist":(6,10,14,18)}
+        required = {"one":(8,), "peace":(8,12), "palm":(4,8,12,16,20),
+                    "fist":(6,10,14,18), "spread_three":(8,12,16)}
         missing = [i for i in required[pose] if not covers(points[i])]
         if missing:
             detail.update(rejection="landmarks_uncovered", missing_landmarks=missing)
             return None
+        if pose == "spread_three":
+            filled = [name for name, check in gaps.items() if check["filled"]]
+            if filled:
+                detail.update(rejection="spread_three_gap_filled", filled_gaps=filled)
+                return None
         if pose == "peace":
-            gap = (points[8]+points[12])/2
-            if covers(gap):
-                detail["rejection"] = "peace_gap_filled"
+            tips = required[pose]
+            if any(covers((points[a]+points[b])/2) for a,b in zip(tips, tips[1:])):
+                detail["rejection"] = f"{pose}_gap_filled"
                 return None
         result = np.zeros((h,w),dtype=np.uint8)
         result[y0:y1,x0:x1] = component.astype(np.uint8)*255

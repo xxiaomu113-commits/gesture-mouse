@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from camera_hand_guard import HandGuard
-from desktop_gestures import DesktopController, click_pose, infer_click
+from desktop_gestures import LEFT_HOLD_POSE, DesktopController, click_pose, infer_click
 from desktop_mouse import Input, LEFT_DOWN, LEFT_UP, RIGHT_DOWN, RIGHT_UP, WHEEL, WindowsDesktop, desktop_point
 from desktop_pipeline import AnalysisFrame, DesktopPipeline, PreviewFrame
 from gesture_actions import Action, Controller
@@ -26,6 +26,7 @@ RECTS = ((-1280, 120, 0, 1144), (0, 0, 1920, 1080))
 TRACK = (200, 180, 66, "Right")
 PREVIOUS = PRIVATE / "sessions" / "20261201T121331_cf3134e0" / "events.jsonl"
 CLICK = PRIVATE / "sessions" / "20261201T123523_70095e24" / "events.jsonl"
+HOLD_EVIDENCE = PRIVATE / "desktop_left_hold"
 
 
 def landmarks(pose):
@@ -35,7 +36,10 @@ def landmarks(pose):
         (107, 170), (105, 145), (113, 141), (122, 135)]
     for index, start in enumerate((5, 9, 13, 17)):
         x = 120 + index * 24
-        if pose in ("joined_two", "peace", "uncertain_gap") and index < 2:
+        if (pose == LEFT_HOLD_POSE and index < 3) or pose == "palm":
+            spread = (index-1)*20
+            points[start:start+4] = [(x,140), (x+spread/3,112), (x+spread*2/3,94), (x+spread,78)]
+        elif pose in ("joined_two", "peace", "uncertain_gap") and index < 2:
             spread = {"joined_two": 0, "peace": 19, "uncertain_gap": 6}[pose] * (-1 if index == 0 else 1)
             points[start:start + 4] = [(x, 140), (x + spread / 3, 112),
                                        (x + spread * 2 / 3, 94), (x + spread, 78)]
@@ -277,6 +281,51 @@ class DesktopModeTests(TestCase):
                 ImageDraw.Draw(mask).point(tuple(points[tip].astype(int)), fill=0)
                 self.assertEqual(infer_click(None, domain, [(points, "Right")])[3], "desktop_click_mask_rejected")
 
+    def test_three_finger_geometry_and_real_mask_checks(self):
+        import cv2
+
+        points = landmarks(LEFT_HOLD_POSE)
+        self.assertEqual(click_pose(points), LEFT_HOLD_POSE)
+        reflected = points.copy()
+        reflected[:, 0] = 300-reflected[:, 0]
+        self.assertEqual(click_pose(reflected), LEFT_HOLD_POSE)
+        for pose in ("peace", "joined_two", "palm", "thumbs_up", "fist"):
+            self.assertNotEqual(click_pose(landmarks(pose)), LEFT_HOLD_POSE, pose)
+        splayed_thumb = points.copy()
+        splayed_thumb[4] = (62, 131)
+        three = {}
+        self.assertIsNone(click_pose(splayed_thumb, three))
+        self.assertIn("thumb_not_tucked", three["reasons"])
+        joined_ring = points.copy()
+        joined_ring[16, 0] = points[12, 0]+6
+        self.assertIsNone(click_pose(joined_ring))
+
+        domain = Mock()
+        domain.guard = HandGuard.__new__(HandGuard)
+        domain.guard.cv2 = cv2
+        raw = Image.new("L", (320, 250))
+        draw = ImageDraw.Draw(raw)
+        draw.rectangle((108, 138, 200, 224), fill=255)
+        for start in (5, 9, 13):
+            draw.line([tuple(point) for point in points[start:start+4]], fill=255, width=15)
+        domain.segment.return_value = raw
+        self.assertEqual(infer_click(None, domain, [(points, "Right")])[1], LEFT_HOLD_POSE)
+        for gap, a, b in (("index_middle", 8, 12), ("middle_ring", 12, 16)):
+            merged = raw.copy()
+            ImageDraw.Draw(merged).line((tuple(points[a]), tuple(points[b])), fill=255, width=7)
+            domain.segment.return_value = merged
+            detected, label, _, state, evidence = infer_click(None, domain, [(points, "Right")])
+            self.assertEqual((detected, label, state), ([], None, "desktop_hold_mask_rejected"))
+            self.assertEqual(evidence["mask_check"]["rejection"], "spread_three_gap_filled")
+            self.assertEqual(evidence["mask_check"]["filled_gaps"], [gap])
+        erased = raw.copy()
+        x, y = points[16]
+        ImageDraw.Draw(erased).rectangle((x-6, y-6, x+6, y+6), fill=0)
+        domain.segment.return_value = erased
+        self.assertEqual(infer_click(None, domain, [(points, "Right")])[3], "desktop_hold_mask_rejected")
+        self.assertIsNone(infer_click(None, domain, [(points, "Right"), (reflected, "Left")], three))
+        self.assertEqual(three["rejection"], "multiple_hands")
+
     def make_window(self):
         self.clock = 1.0
         self.runtime = SimpleNamespace(c=self.config, raw_evidence={"track": TRACK}, infer=Mock())
@@ -318,6 +367,122 @@ class DesktopModeTests(TestCase):
         self.trajectory.append({"id": result.id, "captured": captured, "label": label, "state": state,
                                 "tip": tip, "palm_track": track, "index_geometry": geometry,
                                 "screen": self.native.cursor, "native_events": self.native.inputs[before:]})
+
+    def arm_three_finger_hold(self, app):
+        self.frame(app, None, state="guard_no_hand", track=None)
+        app.enable()
+        for _ in range(9):
+            self.frame(app, LEFT_HOLD_POSE)
+        self.assertTrue(self.desktop.left_held)
+        self.assertEqual(self.native.inputs, [(LEFT_DOWN, 0, (640, 480))])
+
+    def test_left_hold_dwell_release_rearm_and_dispatch(self):
+        app = self.make_window()
+        self.frame(app, None, state="guard_no_hand", track=None)
+        app.enable()
+        for _ in range(3):
+            self.frame(app, LEFT_HOLD_POSE)
+        self.frame(app, None, state="guard_ambiguous_pose")
+        self.assertEqual(self.native.inputs, [])
+        for _ in range(100):
+            self.frame(app, LEFT_HOLD_POSE)
+        self.assertEqual(self.native.inputs, [(LEFT_DOWN, 0, (640, 480))])
+        self.assertIn("Left button held", app.status.set.call_args.args[0])
+        app.enable()
+        self.frame(app, LEFT_HOLD_POSE)
+        self.assertTrue(self.desktop.left_held)
+        self.frame(app, "fist")
+        for _ in range(8):
+            self.frame(app, "fist")
+        self.assertEqual(self.native.inputs, [(LEFT_DOWN, 0, (640, 480)), (LEFT_UP, 0, (640, 480))])
+        for _ in range(9):
+            self.frame(app, LEFT_HOLD_POSE)
+        self.assertTrue(self.desktop.left_held)
+        self.frame(app, "peace")
+        self.assertEqual([event[0] for event in self.native.inputs], [LEFT_DOWN, LEFT_UP]*2)
+        for _ in range(7):
+            self.frame(app, "peace")
+        self.assertEqual([event[0] for event in self.native.inputs], [LEFT_DOWN, LEFT_UP]*2 + [WHEEL])
+        for pose, expected in (("palm", [(WHEEL, -120)]),
+                               ("thumbs_up", [(LEFT_DOWN, 0), (LEFT_UP, 0)]*2),
+                               ("joined_two", [(RIGHT_DOWN, 0), (RIGHT_UP, 0)])):
+            with self.subTest(pose=pose):
+                start = len(self.native.inputs)
+                for _ in range(9):
+                    self.frame(app, LEFT_HOLD_POSE)
+                self.frame(app, pose)
+                self.assertEqual([e[:2] for e in self.native.inputs[start:]], [(LEFT_DOWN, 0), (LEFT_UP, 0)])
+                for _ in range(7):
+                    self.frame(app, pose)
+                self.assertEqual([e[:2] for e in self.native.inputs[start+2:]], expected)
+        save(HOLD_EVIDENCE / "hold_sequence.json", {"input": "simulated", "fps": 25,
+             "flags": {"LEFT_DOWN": LEFT_DOWN, "LEFT_UP": LEFT_UP, "WHEEL": WHEEL},
+             "events": self.native.inputs, "frames": self.trajectory})
+
+    def test_left_hold_releases_on_loss_stale_keys_and_close(self):
+        outcomes = {}
+        for cause in ("hand_loss", "track_loss", "track_swap", "mask_loss", "stale_analysis",
+                      "analysis_timeout", "disconnect", "camera_timeout", "f8", "f12", "window_close"):
+            with self.subTest(cause=cause):
+                self.native.inputs.clear()
+                app = self.make_window()
+                self.arm_three_finger_hold(app)
+                if cause == "hand_loss":
+                    self.frame(app, None, state="guard_no_hand", track=None)
+                elif cause == "track_loss":
+                    self.frame(app, LEFT_HOLD_POSE, track=None)
+                elif cause == "track_swap":
+                    self.frame(app, LEFT_HOLD_POSE, track=(200, 180, 66, "Left"))
+                elif cause == "mask_loss":
+                    self.frame(app, None, state="desktop_hold_mask_rejected")
+                elif cause == "stale_analysis":
+                    self.frame(app, LEFT_HOLD_POSE, lag=.5)
+                elif cause == "analysis_timeout":
+                    self.clock += .5
+                    _, result, _ = app.pipeline.snapshot.return_value
+                    preview = PreviewFrame(self.next_id+1, self.clock, result.image)
+                    app.pipeline.snapshot.return_value = (preview, result, None)
+                    app.tick()
+                elif cause == "disconnect":
+                    app.pipeline.snapshot.return_value = (None, None, "camera disconnected")
+                    app.tick()
+                elif cause == "camera_timeout":
+                    self.clock += .5
+                    app.pipeline.snapshot.return_value = (None, None, None)
+                    app.tick()
+                elif cause in ("f8", "f12"):
+                    key, signal = ((0x77, app.desktop_keys.pause_requested) if cause == "f8"
+                                   else (0x7B, app.desktop_keys.exit_requested))
+                    self.native.keys.add(key)
+                    try:
+                        self.assertTrue(signal.wait(1))
+                        app.check_desktop_keys()
+                    finally:
+                        self.native.keys.remove(key)
+                else:
+                    delete_window = app.window.protocol.call_args.args[1]
+                    delete_window()
+                self.assertFalse(self.desktop.left_held)
+                self.assertFalse(app.controller.holding_left)
+                if cause not in ("f12", "window_close", "disconnect"):
+                    app.close()
+                self.assertEqual(self.native.inputs, [(LEFT_DOWN, 0, (640, 480)), (LEFT_UP, 0, (640, 480))])
+                app.window.destroy.assert_called_once()
+                outcomes[cause] = self.native.inputs.copy()
+        save(HOLD_EVIDENCE / "release_paths.json", {"input": "simulated", "paths": outcomes})
+
+    def test_left_release_retries_while_disarmed(self):
+        app = self.make_window()
+        self.arm_three_finger_hold(app)
+        self.native.SendInput.side_effect = [0]
+        app.pause()
+        self.assertTrue(self.desktop.left_held)
+        self.native.SendInput.side_effect = self.native.send
+        app.enable()
+        self.assertFalse(app.armed)
+        app.tick()
+        self.assertFalse(self.desktop.left_held)
+        self.assertEqual(self.native.inputs, [(LEFT_DOWN, 0, (640, 480)), (LEFT_UP, 0, (640, 480))])
 
     def test_continuous_dispatch_and_stop_without_focus(self):
         app = self.make_window()

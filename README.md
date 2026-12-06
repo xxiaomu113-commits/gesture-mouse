@@ -2,7 +2,9 @@
 
 ## 下载并运行
 
-[下载 Windows 运行包（v1.0.0）](https://github.com/xxiaomu113-commits/gesture-mouse/releases/download/v1.0.0/gesture-mouse-windows.zip) · [发布页](https://github.com/xxiaomu113-commits/gesture-mouse/releases/tag/v1.0.0)
+[下载 Windows 运行包（v1.1.0）](https://github.com/xxiaomu113-commits/gesture-mouse/releases/download/v1.1.0/gesture-mouse-windows.zip) · [发布页](https://github.com/xxiaomu113-commits/gesture-mouse/releases/tag/v1.1.0)
+
+三指按住左键需要 v1.1.0 或更新版本。解压后使用该目录下的启动脚本。
 
 需要 Windows x64、摄像头、Python 3.11 x64，以及支持 PyTorch CUDA 12.4 的 NVIDIA 显卡和驱动。运行包包含项目训练的三个权重。首次启动需要联网安装 Python 依赖并下载 Google Hand Landmarker 模型。
 
@@ -61,6 +63,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Desktop.ps1
 | 4 | `palm` 五指张开 | 限频向下滚动 |
 | 桌面规则 | `thumbs_up` 竖起拇指，其余四指收拢 | 在当前光标处左键双击一次 |
 | 桌面规则 | `joined_two` 食指和中指伸直并拢，其余手指收拢 | 在当前光标处右键单击一次 |
+| 桌面规则 | `spread_three` 食指、中指和无名指伸直并分开，拇指和小指收拢 | 在当前光标处按住左键，解除手势后抬起 |
 | 0 / 拒识 | 无手、多手冲突、非目标姿势或低质量结果 | 停止拟动作 |
 
 ## Windows 桌面模式
@@ -73,7 +76,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start_stage05.ps1 
 
 在浏览器打开 [`examples/desktop-test.html`](examples/desktop-test.html)，点「到页面中段」。预览窗口点 **Start camera**，画面出现后点 **Enable desktop mouse**，再切回浏览器。模式会连续响应手势，光标范围覆盖 Windows 显示器布局。将光标停到页面的计数按钮上，从单食指直接转握拳，计数应加一。将光标放到页面内容上，V 字向上滚，张掌向下滚，手离镜后停止发送。
 
-用单食指先把光标移到按钮上，再竖拇指或并拢双指。收拢食指转为竖拇指时，左键双击使用最后确认的瞄准位置。单独竖拇指时在当前光标处双击。并拢双指应打开浏览器右键菜单。持续保持只触发一次。稳定切到另一种明确姿势或让手完全离镜一小段时间后，才能再次触发。同一姿势的短暂识别抖动不会恢复点击资格。两项规则手势只在 `--desktop` 生效，沿用分割模型输出的像素轮廓。
+用单食指先把光标移到按钮上，再竖拇指或并拢双指。收拢食指转为竖拇指时，左键双击使用最后确认的瞄准位置。单独竖拇指时在当前光标处双击。并拢双指应打开浏览器右键菜单。持续保持只触发一次。稳定切到另一种明确姿势或让手完全离镜一小段时间后，才能再次触发。同一姿势的短暂识别抖动不会恢复点击资格。桌面规则手势沿用分割模型输出的像素轮廓。
+
+三指手势稳定后，状态行显示 **Left button held**。程序在当前光标位置按下一次，持有期间暂停其它鼠标动作。解除手势、跟踪丢失、推理超时、断流、停用或退出时会抬起左键。后续姿势从新的确认窗口开始判断。模拟测试的逐帧事件与释放路径保存在本机 `artifacts/stage05/private/desktop_left_hold/`。
+
+如需复查三指识别，在工作区运行下列命令并点击 **开始只读诊断**。界面每三秒提示从三指切换到 V 字、再到张掌，结束后自动保存到 `artifacts/stage05/private/three_pose_diagnostic/sessions/`。整个流程只记录画面，鼠标发送次数为零。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start_stage05.ps1 --desktop --three-diagnostic
+```
+
+三指诊断通过离线回放记录手数、每指的伸展或收拢依据、两处指间距、三个指尖的掩码覆盖、各指缝和模拟动作确认。公开真人照片的前后对比和模拟 Windows 测试结果保存在本机 `artifacts/stage05/private/three_pose_diagnostic/`。
+
+一次常用距离的本机只读诊断采集了 139 帧。按画面确认三指保持区间后，旧版识别 0/41 帧，本版识别 41/41 帧并生成一次拟按下。切到 V 字时生成一次拟抬起。V 字和张掌分别识别 36/36、23/23 帧，实际系统鼠标发送 0 次。
 
 浏览器保持前台时可按 **F8** 停用鼠标，恢复时回到预览窗口再次点 **Enable desktop mouse**。按 **F12** 退出预览和摄像头。F8/F12 同时保有当前应用的键盘行为。持续断流会解除启用。桌面模式只在本地会话写动作日志。
 

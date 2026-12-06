@@ -130,6 +130,7 @@ class DesktopPointer:
 class WindowsDesktop:
     def __init__(self, user32=None):
         self.pointer = None
+        self.left_held = False
         self.user32 = user32 if user32 is not None else ctypes.WinDLL("user32", use_last_error=True)
         self.monitor_callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HMONITOR,
                                                   wintypes.HDC, ctypes.POINTER(wintypes.RECT), wintypes.LPARAM)
@@ -183,7 +184,20 @@ class WindowsDesktop:
     def configure_pointer(self, config):
         self.pointer = DesktopPointer(config)
 
+    def release_left(self):
+        if self.left_held and self.mouse_events(((LEFT_UP, 0),)) == 1:
+            self.left_held = False
+        return not self.left_held
+
     def send(self, action, margin, *, captured=None):
+        if action.kind == "left_up":
+            return self.release_left()
+        if action.kind == "left_down":
+            if not self.left_held:
+                self.left_held = self.mouse_events(((LEFT_DOWN, 0),)) == 1
+            return self.left_held
+        if self.left_held:
+            return False
         if action.kind == "move":
             monitors = self.monitors()
             if self.pointer is not None and captured is not None:
